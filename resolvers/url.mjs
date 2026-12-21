@@ -1,4 +1,37 @@
 import { UrlClaim } from '../types/Claim.mjs';
+import { domainVariants } from './urlMatchPatternByDomain.mjs';
+import { propertyScopeVariables } from '../queries/scopes.mjs';
+
+// Query services, besides the default one, that the page's item may be in:
+// those of identifier properties whose url match patterns match the url
+// (e.g. DOI on link.springer.com → scholarly).
+async function scopesOfMatchingPatterns(location, { wikibase, queryManager, signal }) {
+	if (!propertyScopeVariables(wikibase)) {
+		return [];
+	}
+	const [general, byDomain] = await Promise.all([
+		queryManager.query(wikibase, queryManager.queries.urlMatchPattern, {}, signal),
+		wikibase?.props?.domainName
+			? queryManager.query(
+					wikibase,
+					queryManager.queries.urlMatchPatternByDomain,
+					{ domains: domainVariants(location) },
+					signal,
+				)
+			: [],
+	]);
+	let href = location;
+	try {
+		href = decodeURIComponent(location);
+	} catch (e) {}
+	const scopes = new Set();
+	for (const pattern of [...general, ...byDomain]) {
+		if (pattern.scopes?.length && href.match(pattern.search)) {
+			pattern.scopes.forEach(scope => scopes.add(scope));
+		}
+	}
+	return [...scopes];
+}
 
 export const url = {
 	id: 'url',
@@ -15,6 +48,14 @@ export const url = {
 
 		if (urlProperties.length === 0) {
 			return [];
+		}
+
+		let scopes = [];
+		try {
+			scopes = await scopesOfMatchingPatterns(location, { wikibase, queryManager, signal });
+		} catch (error) {
+			if (signal?.aborted) throw error;
+			console.warn('Could not check url against url match patterns', error);
 		}
 
 		const proposeEdits = [];
@@ -36,6 +77,7 @@ export const url = {
 				proposeEdits: proposeEdits,
 				matchProperties: urlProperties,
 				matchFromUrl: location,
+				matchScopes: scopes,
 				directMatch: false,
 			},
 		];
@@ -53,7 +95,7 @@ export const url = {
 				? url.replace(/^(http:\/\/)www\./, '$1')
 				: url,
 	},
-	resolve: async function ({ matchFromUrl, matchProperties }, { wikibase, queryManager, signal }) {
+	resolve: async function ({ matchFromUrl, matchProperties, matchScopes }, { wikibase, queryManager, signal }) {
 
 		// including these urls will significantly slow down these queries
 		// we would resolve them with the siteLinks resolver anyway
@@ -81,6 +123,7 @@ export const url = {
 			{
 				urls: filteredHrefs,
 				properties: matchProperties,
+				scopes: matchScopes,
 			},
 			signal
 		);

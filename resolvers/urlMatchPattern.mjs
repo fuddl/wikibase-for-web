@@ -124,6 +124,8 @@ export async function processUrlPatterns(location, patterns, wikibase, specifici
 			matchFromUrl: location,
 			matchProperty: prop.property,
 			matchValue: id,
+			// other query services items with this id may be in
+			matchScopes: prop.scopes ?? [],
 			proposeEdits: proposeEdits,
 			specificity: specificityBase + prop.search.toString().length,
 			titleExtractPattern: prop.title,
@@ -141,7 +143,7 @@ export async function processUrlPatterns(location, patterns, wikibase, specifici
  * @returns {Array} The resolved entities
  */
 export async function resolveUrlPattern(
-	{ matchProperty, matchValue, specificity },
+	{ matchProperty, matchValue, matchScopes, specificity },
 	{ wikibase, queryManager, signal },
 ) {
 	const found = [];
@@ -151,6 +153,7 @@ export async function resolveUrlPattern(
 		{
 			property: matchProperty,
 			id: matchValue,
+			scopes: matchScopes,
 		},
 		signal
 	);

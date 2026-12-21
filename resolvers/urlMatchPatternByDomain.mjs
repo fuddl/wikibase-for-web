@@ -1,5 +1,25 @@
 import { processUrlPatterns, resolveUrlPattern } from './urlMatchPattern.mjs';
 
+// The domain names a url match pattern's domain qualifier may name for a
+// url: its registrable-looking domain (domain.com) and its full hostname.
+export function domainVariants(location) {
+	let hostname;
+	try {
+		hostname = new URL(location).hostname;
+	} catch (e) {
+		return [];
+	}
+	const domainParts = hostname.split('.');
+	const domains = [];
+	if (domainParts.length >= 2) {
+		domains.push(domainParts.slice(-2).join('.'));
+	}
+	if (hostname !== domains[0]) {
+		domains.push(hostname);
+	}
+	return domains;
+}
+
 export const urlMatchPatternByDomain = {
 	id: 'urlMatchPatternByDomain',
 	applies: async function (location, { wikibase, queryManager, metadata, signal }) {
@@ -8,28 +28,10 @@ export const urlMatchPatternByDomain = {
 			return [];
 		}
 		
-		// Extract domain from URL
-		let hostname;
-		try {
-			const url = new URL(location);
-			hostname = url.hostname;
-		} catch (e) {
-			// Invalid URL format
+		// subdomain.domain.com and domain.com
+		const domains = domainVariants(location);
+		if (domains.length === 0) {
 			return [];
-		}
-
-		// Generate domain variants (subdomain.domain.com and domain.com)
-		const domainParts = hostname.split('.');
-		const domains = [];
-		
-		if (domainParts.length >= 2) {
-			// Add domain.com
-			domains.push(`${domainParts[domainParts.length - 2]}.${domainParts[domainParts.length - 1]}`);
-		}
-		
-		// Add full hostname (e.g., subdomain.domain.com)
-		if (hostname !== domains[0]) {
-			domains.push(hostname);
 		}
 
 		// Get patterns specific to these domains

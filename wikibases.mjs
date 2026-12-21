@@ -2,6 +2,8 @@ import { WBK } from './importmap/wikibase-sdk/dist/src/wikibase-sdk.js';
 import wikidataSites from './wikidataSites.mjs';
 import { fetchWithUserAgent } from './modules/fetch.mjs';
 import WikiBaseQueryManager from '../queries/index.mjs';
+import { normalizeSparqlEndpoints } from './queries/engines.mjs';
+import { defaultScope } from './queries/scopes.mjs';
 
 async function fetchInterwikiMap(api) {
 	// Construct the full API endpoint URL
@@ -35,11 +37,36 @@ const wikibases = {
 		name: 'Wikidata',
 		resolve: true,
 		instance: 'https://www.wikidata.org',
-		sparqlEndpoint: 'https://query.wikidata.org/sparql',
+		// How the data is split over query services; see queries/scopes.mjs
+		sparqlScopes: {
+			main: { default: true },
+			scholarly: {
+				// Wikidata property for items about scholarly articles
+				propertyClasses: ['Q29548341'],
+				propertyEntities: false,
+			},
+		},
+		// In order of preference; the next endpoint of the same scope is
+		// tried when one fails. Blazegraph (v1) is served until June 2027.
+		// https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/WDQS_backend_update
+		sparqlEndpoints: [
+			{ url: 'https://query-next.wikidata.org/sparql', engine: 'qlever' },
+			{ url: 'https://query.wikidata.org/sparql', engine: 'blazegraph' },
+			{
+				url: 'https://query-scholarly-next.wikidata.org/sparql',
+				engine: 'qlever',
+				scope: 'scholarly',
+			},
+			{
+				url: 'https://query-scholarly.wikidata.org/sparql',
+				engine: 'blazegraph',
+				scope: 'scholarly',
+			},
+		],
 		autodesc: 'https://autodesc.toolforge.org',
 		icon: browser.runtime.getURL('/icons/wikidata.svg'),
 		rdf_namespaces: {
-			t: "http://www.wikidata.org/prop/direct/",
+			t: 'http://www.wikidata.org/prop/direct/',
 		},
 		props: {
 			appliesIfRegularExpressionMatches: 'P8460',
@@ -141,7 +168,6 @@ const wikibases = {
 			coordinatesOfWesternmostPoint: 'P1335',
 			coordinatesOfThePointOfView: 'P1259',
 			coordinatesOfDepictedPlace: 'P9149',
-			
 		},
 		items: {
 			album: 'Q482994',
@@ -306,7 +332,6 @@ const wikibases = {
 			waColumnFiveRow: 'Q54025117',
 
 			sIrregularConjugation: 'Q11146472',
-
 		},
 		sites: wikidataSites,
 		badResolvers: [
@@ -320,14 +345,25 @@ const wikibases = {
 		instance: 'https://commons.wikimedia.org',
 		resolve: true,
 		icon: browser.runtime.getURL('icons/commons.svg'),
-		sparqlEndpoint: 'https://commons-query.wikimedia.org/sparql',
+		sparqlEndpoints: [
+			{
+				url: 'https://commons-query.wikimedia.org/sparql',
+				engine: 'blazegraph',
+			},
+		],
 		entitySources: {
 			P: 'wikidata',
 			Q: 'wikidata',
 			L: 'wikidata',
 		},
 		fileNamespace: 'File',
-		disabledResolvers: ['domain', 'urlMatchPattern', 'urlMatchPatternByDomain', 'url', 'wikibase'],
+		disabledResolvers: [
+			'domain',
+			'urlMatchPattern',
+			'urlMatchPatternByDomain',
+			'url',
+			'wikibase',
+		],
 	},
 };
 
@@ -378,7 +414,10 @@ function getKeyByValue(object, value) {
 
 try {
 	// Get custom Wikibases and instance settings from local storage
-	const localData = await browser.storage.local.get(['customWikibases', 'instanceSettings']);
+	const localData = await browser.storage.local.get([
+		'customWikibases',
+		'instanceSettings',
+	]);
 	const customWikibases = localData.customWikibases || {};
 	const instanceSettings = localData.instanceSettings || {};
 
@@ -423,10 +462,20 @@ Object.keys(wikibases).forEach(name => {
 		});
 	}
 
+	// Accept the legacy `sparqlEndpoint` string from stored custom Wikibases;
+	// `sparqlEndpoint` is kept as the primary default-scope URL for older callers.
+	wikibases[name].sparqlEndpoints = normalizeSparqlEndpoints(wikibases[name]);
+	wikibases[name].sparqlEndpoint = wikibases[name].sparqlEndpoints.find(
+		e => e.scope === defaultScope(wikibases[name]),
+	)?.url;
+	if (!wikibases[name].sparqlEndpoint) {
+		delete wikibases[name].sparqlEndpoint;
+	}
+
 	const wgScriptPath = wikibases[name]?.wgScriptPath ?? '/w';
 	wikibases[name].api = WBK({
 		instance: wikibases[name].instance,
-		sparqlEndpoint: wikibases[name]?.sparqlEndpoint,
+		sparqlEndpoint: wikibases[name].sparqlEndpoint,
 		wgScriptPath: wgScriptPath,
 		wikiRoot: `${wikibases[name].instance}${wgScriptPath}`,
 	});
@@ -445,12 +494,16 @@ try {
 						typeof sourceWikibase?.props?.formatterURL === 'string'
 					) {
 						const queryManager = new WikiBaseQueryManager();
-						const properties = await queryManager.query(sourceWikibase, queryManager.queries['propertyByFormatterUrl'], { url: targetWikibase.instance });
-						sourceWikibase.crossWikiProps[targetWikibase.id] = [ ...properties ];
+						const properties = await queryManager.query(
+							sourceWikibase,
+							queryManager.queries['propertyByFormatterUrl'],
+							{ url: targetWikibase.instance },
+						);
+						sourceWikibase.crossWikiProps[targetWikibase.id] = [...properties];
 					}
-				})
+				}),
 			);
-		})
+		}),
 	);
 } catch (error) {
 	console.error('Error adding crosslinking properties:', error);

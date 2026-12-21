@@ -24,6 +24,8 @@ import { urlMatchPatternByDomain } from './urlMatchPatternByDomain.mjs';
 import { urlProperties } from './urlProperties.mjs';
 import { propertyByFormatterUrl } from './propertyByFormatterUrl.mjs';
 import { fetchJSON } from '../modules/fetch.mjs';
+import { getEngine } from './engines.mjs';
+import { defaultScope } from './scopes.mjs';
 
 const queries = {
 	calendarVocabulary,
@@ -53,6 +55,21 @@ const queries = {
 	urlProperties,
 };
 
+// Concatenates SPARQL JSON results from several endpoints into one.
+function mergeSparqlResults(results) {
+	if (results.length === 1) {
+		return results[0];
+	}
+	return {
+		head: {
+			vars: [...new Set(results.flatMap(r => r?.head?.vars ?? []))],
+		},
+		results: {
+			bindings: results.flatMap(r => r?.results?.bindings ?? []),
+		},
+	};
+}
+
 class WikiBaseQueryManager {
 	constructor(params) {
 		this.cache = {};
@@ -72,7 +89,7 @@ class WikiBaseQueryManager {
 
 		const queryCacheTag = `${instance.id}:${queryObject.cacheTag({ params, instance })}`;
 
-		if (!('sparqlEndpoint' in instance)) {
+		if (this.scopesFor(instance, queryObject, params).length === 0) {
 			this.cache[queryCacheTag] = [];
 			return [];
 		}
@@ -102,35 +119,99 @@ class WikiBaseQueryManager {
 			return cached;
 		}
 
-		if (!('sparqlEndpoint' in instance)) {
+		if (this.scopesFor(instance, queryObject, params).length === 0) {
 			this.cache[queryCacheTag] = [];
 			return [];
 		}
 
-		const prefixes = []
+		const prefixes = [];
 		if (instance?.rdf_namespaces) {
-			for (const [rdfKey, sparqlPrefix] of Object.entries(instance.rdf_namespaces)) {
-				const iri = instance.rdf_namespaces?.[rdfKey];
-				if (!iri) continue;
-				if (!rdfKey) continue;
+			for (const [rdfKey, iri] of Object.entries(instance.rdf_namespaces)) {
+				if (!rdfKey || !iri) continue;
 				prefixes.push(`PREFIX ${rdfKey}: <${iri}>`);
 			}
 		}
 
-		const query = `${prefixes.join("\n")}\n${queryObject.query({ params, instance })}`;
-		const queryUrl = instance.api.sparqlQuery(query);
-
-		const startTime = performance.now();
-		const queryResult = await fetchJSON(queryUrl, { signal });
-		const endTime = performance.now();
-		//console.debug(`Query: ${queryObject.id} | ${endTime - startTime}ms`);
+		// Run on every scope the query targets (see scopes.mjs), then hand
+		// the merged bindings to postProcess.
+		const scopes = this.scopesFor(instance, queryObject, params);
+		const settled = await Promise.allSettled(
+			scopes.map(scope =>
+				this.runOnScope(instance, queryObject, params, scope, prefixes, signal),
+			),
+		);
+		const answered = settled.filter(r => r.status === 'fulfilled').map(r => r.value);
+		const failed = settled.filter(r => r.status === 'rejected').map(r => r.reason);
+		if (signal?.aborted) {
+			throw signal.reason ?? failed[0];
+		}
+		if (answered.length === 0) {
+			throw failed[0];
+		}
+		for (const error of failed) {
+			console.warn(`Query ${queryObject.id}: a scope failed, using partial results`, error);
+		}
+		const queryResult = mergeSparqlResults(answered.map(a => a.result));
+		const usedEngine = answered[0].engine;
 
 		const processedResult = queryObject?.postProcess
-			? queryObject.postProcess(queryResult, params, instance)
+			? queryObject.postProcess(queryResult, params, instance, usedEngine)
 			: queryResult;
-		this.cache[queryCacheTag] = processedResult;
+		// partial results are returned but not cached
+		if (failed.length === 0) {
+			this.cache[queryCacheTag] = processedResult;
+		}
 
 		return processedResult;
+	}
+
+	// Tries the endpoints of one scope in order until one answers.
+	async runOnScope(instance, queryObject, params, scope, prefixes, signal) {
+		let lastError;
+		for (const endpoint of this.endpointsFor(instance, queryObject, scope)) {
+			const engine = getEngine(endpoint.engine);
+			const query = `${prefixes.join('\n')}\n${queryObject.query({ params, instance, engine, scope })}`;
+			const queryUrl = `${endpoint.url}?format=json&query=${encodeURIComponent(query)}`;
+			try {
+				const result = await fetchJSON(queryUrl, { signal });
+				return { result, engine, scope };
+			} catch (error) {
+				if (signal?.aborted || error?.name === 'AbortError') {
+					throw error;
+				}
+				lastError = error;
+				console.warn(
+					`Query ${queryObject.id} failed on ${endpoint.url} (${engine.name}), trying next endpoint`,
+					error,
+				);
+			}
+		}
+		throw lastError;
+	}
+
+	// Scopes this query runs on, among those the instance has endpoints for.
+	// `scope` on a query object is a scope name, a list of them, or a
+	// function of { instance, params } returning either; default: the
+	// instance's default scope.
+	scopesFor(instance, queryObject, params) {
+		const declared =
+			typeof queryObject?.scope === 'function'
+				? queryObject.scope({ instance, params })
+				: queryObject?.scope;
+		const scopes = [...new Set([].concat(declared ?? defaultScope(instance)))];
+		return scopes.filter(
+			scope => this.endpointsFor(instance, queryObject, scope).length > 0,
+		);
+	}
+
+	// Endpoints of a scope that can run this query, in order of preference:
+	// those whose engine has every feature the query requires.
+	endpointsFor(instance, queryObject, scope = defaultScope(instance)) {
+		return (instance?.sparqlEndpoints ?? []).filter(
+			endpoint =>
+				endpoint.scope === scope &&
+				getEngine(endpoint.engine).hasAll(queryObject?.requiredFeatures),
+		);
 	}
 
 	checkRequiredProps(instance, requirements) {

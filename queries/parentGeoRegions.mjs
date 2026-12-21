@@ -27,8 +27,9 @@ export const parentGeoRegions = {
     cacheTag: ({ params }) => `parentGeoRegions:${params.item}`,
     parseWikidataPoint(pointStr) {
         if (!pointStr) return null;
-        // Matches the numbers inside Point(long lat)
-        const match = pointStr.match(/Point\(([-\d.]+)\s+([-\d.]+)\)/);
+        // Matches the numbers inside Point(long lat); Blazegraph writes
+        // "Point(…)", QLever writes "POINT(…)" (WKT is case-insensitive)
+        const match = pointStr.match(/Point\(([-\d.]+)\s+([-\d.]+)\)/i);
         if (match) {
             return {
                 lng: parseFloat(match[1]),

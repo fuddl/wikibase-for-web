@@ -3,12 +3,16 @@ import { useEffect, useState } from '../importmap/preact/hooks/src/index.js';
 import htm from '../importmap/htm/src/index.mjs';
 import defaultWikibases from '../wikibases.mjs';
 import { fetchWithUserAgent } from '../modules/fetch.mjs';
+import { engines, guessEngine } from '../queries/engines.mjs';
 
 const html = htm.bind(h);
 
 // Get custom Wikibases from local storage
 async function loadWikibaseData() {
-	const localData = await browser.storage.local.get(['customWikibases', 'instanceSettings']);
+	const localData = await browser.storage.local.get([
+		'customWikibases',
+		'instanceSettings',
+	]);
 	return {
 		customWikibases: localData.customWikibases || {},
 		instanceSettings: localData.instanceSettings || {},
@@ -24,13 +28,15 @@ function Instances() {
 		icon: '',
 		instance: '',
 		sparqlEndpoint: '',
+		sparqlEngine: guessEngine(''),
 		wgScriptPath: '/w',
 	});
 
 	useEffect(() => {
 		// Load default and custom Wikibases asynchronously
 		const loadWikibases = async () => {
-			const { customWikibases: storedCustomWikibases, instanceSettings } = await loadWikibaseData();
+			const { customWikibases: storedCustomWikibases, instanceSettings } =
+				await loadWikibaseData();
 			setCustomWikibases(storedCustomWikibases);
 
 			// Merge default Wikibases with custom ones, prioritizing custom data
@@ -41,7 +47,7 @@ function Instances() {
 				if (mergedWikibases[key]) {
 					mergedWikibases[key] = {
 						...mergedWikibases[key],
-						...instanceSettings[key]
+						...instanceSettings[key],
 					};
 				}
 			});
@@ -135,6 +141,7 @@ function Instances() {
 					setNewInstance(prev => ({
 						...prev,
 						sparqlEndpoint: sparqlEndpoint,
+						sparqlEngine: guessEngine(sparqlEndpoint),
 					}));
 				}
 
@@ -164,10 +171,14 @@ function Instances() {
 		if (newInstance.instance) {
 			const cleanedInstance = newInstance.instance.replace(/\/+$/, '');
 			const newId = newInstance.name.toLowerCase().replace(/\s+/g, '-');
+			const { sparqlEndpoint, sparqlEngine, ...instanceData } = newInstance;
 			const updatedCustomWikibases = {
 				...customWikibases,
 				[newId]: {
-					...newInstance,
+					...instanceData,
+					sparqlEndpoints: sparqlEndpoint
+						? [{ url: sparqlEndpoint, engine: sparqlEngine }]
+						: [],
 					instance: cleanedInstance,
 					resolve: true,
 					disabled: false,
@@ -190,6 +201,7 @@ function Instances() {
 				icon: '',
 				instance: '',
 				sparqlEndpoint: '',
+				sparqlEngine: guessEngine(''),
 				wgScriptPath: '/w',
 			});
 			setShowForm(false);
@@ -200,106 +212,126 @@ function Instances() {
 	return html`
 		<fieldset>
 			<legend>Manage Wikibase Instances</legend>
-		<table>
-			<thead>
-				<tr>
-					<th>Icon</th>
-					<th>Name</th>
-					<th>Instance URL</th>
-					<th>Enable</th>
-					<th>Resolve</th>
-				</tr>
-			</thead>
-			<tbody>
-				${Object.keys(instances).map(
-		key => html`
-						<tr>
-							<td>
-								${instances[key].icon &&
-			html`<img
-									src=${instances[key].icon}
-									alt="${instances[key].name} icon"
-									width="20"
-									height="20" />`}
-							</td>
-							<td>${instances[key].name}</td>
-							<td>${instances[key].instance}</td>
-							<td>
-								<input
-									type="checkbox"
-									disabled=${['wikidata', 'commons'].includes(key)}
-									checked=${!instances[key].disabled}
-									onChange=${() => toggleCheckbox(key, 'disabled')} />
-							</td>
-							<td>
-								<input
-									type="checkbox"
-									checked=${instances[key].resolve}
-									onChange=${() => toggleCheckbox(key, 'resolve')} />
-							</td>
-						</tr>
-					`,
-	)}
-			</tbody>
-		</table>
+			<table>
+				<thead>
+					<tr>
+						<th>Icon</th>
+						<th>Name</th>
+						<th>Instance URL</th>
+						<th>Enable</th>
+						<th>Resolve</th>
+					</tr>
+				</thead>
+				<tbody>
+					${Object.keys(instances).map(
+						key => html`
+							<tr>
+								<td>
+									${instances[key].icon &&
+									html`<img
+										src=${instances[key].icon}
+										alt="${instances[key].name} icon"
+										width="20"
+										height="20" />`}
+								</td>
+								<td>${instances[key].name}</td>
+								<td>${instances[key].instance}</td>
+								<td>
+									<input
+										type="checkbox"
+										disabled=${['wikidata', 'commons'].includes(key)}
+										checked=${!instances[key].disabled}
+										onChange=${() => toggleCheckbox(key, 'disabled')} />
+								</td>
+								<td>
+									<input
+										type="checkbox"
+										checked=${instances[key].resolve}
+										onChange=${() => toggleCheckbox(key, 'resolve')} />
+								</td>
+							</tr>
+						`,
+					)}
+				</tbody>
+			</table>
 
-		${showForm &&
-		html`
-			<div class="new-instance-form">
-				<h3>Add New Instance</h3>
-				<p>
-					<label>
-						Instance URL:<br />
-						<input
-							type="text"
-							value=${newInstance.instance}
-							onInput=${e => handleInputChange('instance', e.target.value)}
-							onBlur=${e => handleInputChange('instance', e.target.value.replace(/\/+$/, ''))} />
-					</label>
-				</p>
-				<p>
-					<label>
-						SPARQL Endpoint:<br />
-						<input
-							type="text"
-							value=${newInstance.sparqlEndpoint}
-							onInput=${e =>
-				handleInputChange('sparqlEndpoint', e.target.value)} />
-					</label>
-				</p>
-				<p>
-					<label>
-						wgScriptPath:<br />
-						<input
-							type="text"
-							value=${newInstance.wgScriptPath}
-							onInput=${e =>
-				handleInputChange('wgScriptPath', e.target.value)} />
-					</label>
-				</p>
-				<p>
-					<label>
-						Name:<br />
-						<input
-							type="text"
-							value=${newInstance.name}
-							onInput=${e => handleInputChange('name', e.target.value)} />
-					</label>
-				</p>
-				<p>
-					<label>
-						Icon URL:<br />
-						<input
-							type="text"
-							value=${newInstance.icon}
-							onInput=${e => handleInputChange('icon', e.target.value)} />
-					</label>
-				</p>
-				<button onClick=${handleAddInstance}>Add Instance</button>
-			</div>
-		`}
-		${!showForm &&
-		html`<button onClick=${() => setShowForm(true)}>Add New Instance</button>`}
+			${showForm &&
+			html`
+				<div class="new-instance-form">
+					<h3>Add New Instance</h3>
+					<p>
+						<label>
+							Instance URL:<br />
+							<input
+								type="text"
+								value=${newInstance.instance}
+								onInput=${e => handleInputChange('instance', e.target.value)}
+								onBlur=${e =>
+									handleInputChange(
+										'instance',
+										e.target.value.replace(/\/+$/, ''),
+									)} />
+						</label>
+					</p>
+					<p>
+						<label>
+							SPARQL Endpoint:<br />
+							<input
+								type="text"
+								value=${newInstance.sparqlEndpoint}
+								onInput=${e =>
+									handleInputChange('sparqlEndpoint', e.target.value)} />
+						</label>
+					</p>
+					<p>
+						<label>
+							SPARQL Engine:<br />
+							<select
+								value=${newInstance.sparqlEngine}
+								onChange=${e =>
+									handleInputChange('sparqlEngine', e.target.value)}>
+								${Object.values(engines).map(
+									engine =>
+										html`<option value=${engine.id}>${engine.name}</option>`,
+								)}
+							</select>
+						</label>
+					</p>
+					<p>
+						<label>
+							wgScriptPath:<br />
+							<input
+								type="text"
+								value=${newInstance.wgScriptPath}
+								onInput=${e =>
+									handleInputChange('wgScriptPath', e.target.value)} />
+						</label>
+					</p>
+					<p>
+						<label>
+							Name:<br />
+							<input
+								type="text"
+								value=${newInstance.name}
+								onInput=${e => handleInputChange('name', e.target.value)} />
+						</label>
+					</p>
+					<p>
+						<label>
+							Icon URL:<br />
+							<input
+								type="text"
+								value=${newInstance.icon}
+								onInput=${e => handleInputChange('icon', e.target.value)} />
+						</label>
+					</p>
+					<button onClick=${handleAddInstance}>Add Instance</button>
+				</div>
+			`}
+			${!showForm &&
+			html`<button onClick=${() => setShowForm(true)}>
+				Add New Instance
+			</button>`}
 		</fieldset>
 	`;
 }

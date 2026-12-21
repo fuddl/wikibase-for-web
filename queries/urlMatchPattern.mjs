@@ -1,3 +1,5 @@
+import { propertyScopeBindings, propertyScopeVariables, propertyScopesFromBinding } from './scopes.mjs';
+
 export const urlMatchPattern = {
 	id: 'url-match-patterns',
 	requiredProps: [
@@ -15,7 +17,7 @@ export const urlMatchPattern = {
 		'propertyLinkingToArticlesInMediaWikiWebsites',
 	],
 	query: ({ instance, params }) => `
-		SELECT ?p ?s ?r ?c ?t WHERE {
+		SELECT ?p ?s ?r ?c ?t ${propertyScopeVariables(instance)} WHERE {
 			?stat ps:${instance.props.urlMatchPattern} ?s.
 			OPTIONAL { ?stat pq:${instance.props.urlMatchReplacementValue} ?r. }
 			OPTIONAL { ?stat pq:${instance.props.websiteTitleExtractPattern} ?t }
@@ -35,6 +37,8 @@ export const urlMatchPattern = {
 					)
 				)
 			) AS ?c)
+			${/* in which other query services items with these ids may be */ ''}
+			${propertyScopeBindings(instance, '?prop')}
 			BIND(REPLACE(STR(?prop), '^.*/([A-Z]+[0-9]+(-[A-Z0-9]+)?)$', '$1') AS ?p).
 			${
 				instance?.items?.obsoleteProperty
@@ -54,7 +58,7 @@ export const urlMatchPattern = {
 					? `
 				OPTIONAL {
 					?prop t:${instance.props.instanceOf} wd:${instance.items.propertyLinkingToArticlesInMediaWikiWebsites}.
-					BIND(1 as ?prio)
+					BIND(1 AS ?prioWiki)
 				}
 			`
 					: ''
@@ -63,15 +67,15 @@ export const urlMatchPattern = {
 			${/* giving a low priority to ids representing a full url */ ''}
 			OPTIONAL {
 				?prop wikibase:propertyType wikibase:Url.
-				BIND(3 as ?prio)
+				BIND(3 AS ?prioUrl)
 			}
 			
-			BIND(IF(BOUND(?prio),?prio,2) AS ?prio).
+			BIND(COALESCE(?prioWiki, ?prioUrl, 2) AS ?prio)
 		} ORDER BY ?prio STRLEN(str(?s))
 	`,
 	cacheTag: ({ instance, params }) =>
 		`url-match-patterns:all`,
-	postProcess: ({ results }) => {
+	postProcess: ({ results }, params, instance) => {
 		if (results.bindings.length === 0) {
 			return [];
 		}
@@ -95,6 +99,7 @@ export const urlMatchPattern = {
 						'r' in bind ? bind.r.value.replace(/\\(\d+)/g, '$$$1') : '$1',
 					format: 'c' in bind ? bind.c.value : '',
 					title: 't' in bind ? bind.t.value : '',
+					scopes: propertyScopesFromBinding(instance, bind),
 				});
 			}
 		});
