@@ -62,6 +62,12 @@ class ResolverCache {
 		}
 	}
 
+	/** Forget everything, e.g. when other wikibases are to be resolved. */
+	clear() {
+		this.cacheByTabId.clear();
+		this.cacheByUrl.clear();
+	}
+
 	/**
 	 * Retrieve the cached data for a tab ID or URL.
 	 * @param {number|string} identifier - The tab ID or URL.
@@ -176,6 +182,14 @@ resolvers.resolve = function (url, allowedWikibases = null, options = {}) {
 		});
 	this.inProgress.set(key, { promise, controller, id });
 	return promise;
+};
+
+// Cancels every run, so none of them can still cache its results.
+resolvers.abortAll = function () {
+	for (const run of this.inProgress.values()) {
+		run.controller.abort();
+	}
+	this.inProgress.clear();
 };
 
 async function resolveFresh(url, allowedWikibases, options, signal) {

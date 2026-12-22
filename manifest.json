@@ -32,7 +32,8 @@
     "webNavigation",
     "webRequest",
     "webRequestBlocking",
-    "contextMenus"
+    "contextMenus",
+    "menus"
   ],
   "background": {
     "page": "background/index.html"

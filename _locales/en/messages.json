@@ -1,4 +1,8 @@
 {
+  "all_wikibases": {
+    "message": "All wikibases",
+    "description": "Menu entry: resolve pages against every wikibase."
+  },
   "add_claims": {
     "message": "Add claims",
     "description": "Title of a form where claims can be added."
@@ -707,5 +711,9 @@
   },
   "edit_queue_empty_desc": {
     "message": "No edits in progress."
+  },
+  "resolve_from": {
+    "message": "Resolve from",
+    "description": "Menu with the wikibases that pages are resolved against."
   }
 }

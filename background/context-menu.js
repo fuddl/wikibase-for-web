@@ -1,6 +1,7 @@
 // Register native context menu item for Ensign elements in the sidebar
 function createContextMenu() {
-	browser.contextMenus.removeAll().then(() => {
+	// only this item: removeAll() would also take the "Resolve from" menu
+	browser.contextMenus.remove('edit-wikibase-element').catch(() => {}).then(() => {
 		browser.contextMenus.create({
 			id: 'edit-wikibase-element',
 			title: browser.i18n.getMessage('edit_descriptions') || 'Edit descriptions',

@@ -4,6 +4,7 @@ import { WikibaseEditQueue } from '../modules/WikibaseEditQueue.mjs';
 import { WikibaseEntityUsageTracker } from '../modules/WikibaseEntityUsageTracker.mjs';
 import wikibases from '../wikibases.mjs';
 import { initTrace, trace, shortUrl, bestEntities } from '../modules/trace.mjs';
+import { getSelectedWikibase, initWikibaseMenu } from './wikibase-menu.mjs';
 
 initTrace('background', { collector: true });
 
@@ -159,8 +160,21 @@ async function updateSidebar(resolved, priority = 'high', { source = 'unknown', 
 }
 
 async function resolveUrl(url, options = {}) {
-	return await resolvers.resolve(url, null, options);
+	const only = getSelectedWikibase();
+	return await resolvers.resolve(url, only ? [only] : null, options);
 }
+
+// Another wikibase was picked in the "Resolve from" menu: results so far
+// were resolved against the old choice, so drop them and resolve again.
+initWikibaseMenu(async selected => {
+	trace('resolve from changed', { wikibase: selected ?? 'all' });
+	resolvers.abortAll();
+	resolvedCache.clear();
+	const tab = await getCurrentTab().catch(() => null);
+	if (tab?.id !== undefined) {
+		await resolveCurrentTab(tab.id);
+	}
+}).catch(error => console.error('Error creating the "Resolve from" menu:', error));
 
 async function resolveAndUpdateSidebar(url, tabId) {
 	// Always check cache first
