@@ -3,6 +3,9 @@ import { getTabMetadata } from '../modules/getTabMetadata.mjs';
 import { WikibaseEditQueue } from '../modules/WikibaseEditQueue.mjs';
 import { WikibaseEntityUsageTracker } from '../modules/WikibaseEntityUsageTracker.mjs';
 import wikibases from '../wikibases.mjs';
+import { initTrace, trace, shortUrl, bestEntities } from '../modules/trace.mjs';
+
+initTrace('background', { collector: true });
 
 const wikibaseEditQueue = new WikibaseEditQueue({
 	resolvedCache: resolvedCache,
@@ -133,13 +136,25 @@ async function isTabStillValidForUpdate(tabId, originalUrl) {
 	return isStillActive && noNavigation;
 }
 
-async function updateSidebar(resolved, priority = 'high') {
-	if (!isSidebarOpen) return;
+async function updateSidebar(resolved, priority = 'high', { source = 'unknown', url } = {}) {
+	if (!isSidebarOpen) {
+		trace('send resolved: skipped', { source, url: shortUrl(url), reason: 'sidebar closed' });
+		return;
+	}
+	const tabUrl = (await getCurrentTab().catch(() => null))?.url;
+	trace('send resolved', {
+		source,
+		for: shortUrl(url),
+		tabShows: shortUrl(tabUrl),
+		stale: url !== undefined && tabUrl !== url,
+		entity: bestEntities(resolved),
+	});
 
 	await browser.runtime.sendMessage({
 		type: 'resolved',
 		candidates: resolved,
 		priority,
+		url,
 	});
 }
 
@@ -149,10 +164,10 @@ async function resolveUrl(url, options = {}) {
 
 async function resolveAndUpdateSidebar(url, tabId) {
 	// Always check cache first
-	if (tabId && resolvedCache.request(tabId)) {
-		const cachedResults = resolvedCache.request(tabId);
+	if (tabId && resolvedCache.request(tabId, url)) {
+		const cachedResults = resolvedCache.request(tabId, url);
 		if (isSidebarOpen) {
-			await updateSidebar(cachedResults);
+			await updateSidebar(cachedResults, 'high', { source: 'resolveAndUpdateSidebar:cache', url });
 		}
 		return cachedResults;
 	}
@@ -162,7 +177,7 @@ async function resolveAndUpdateSidebar(url, tabId) {
 
 	const results = await resolveUrl(url, { progress: true, abort: true });
 	if (results) {
-		await updateSidebar(results);
+		await updateSidebar(results, 'high', { source: 'resolveAndUpdateSidebar:fresh', url });
 		// Always cache the results regardless of sidebar state
 		if (tabId) {
 			resolvedCache.add(tabId, url, results);
@@ -174,12 +189,19 @@ async function resolveAndUpdateSidebar(url, tabId) {
 
 async function resolveCurrentTab(tabId) {
 	const currentTab = await getCurrentTab();
+	trace('resolveCurrentTab', {
+		tabId,
+		activeTab: currentTab?.id,
+		tabShows: shortUrl(currentTab?.url),
+		cached: !!resolvedCache.request(tabId, currentTab?.url),
+	});
 
-	// First check cache before doing anything else
-	if (resolvedCache.request(tabId)) {
-		const cachedResults = resolvedCache.request(tabId);
+	// First check cache before doing anything else; only results for the
+	// url the tab shows now count
+	if (resolvedCache.request(tabId, currentTab.url)) {
+		const cachedResults = resolvedCache.request(tabId, currentTab.url);
 		if (isSidebarOpen) {
-			await updateSidebar(cachedResults);
+			await updateSidebar(cachedResults, 'high', { source: 'resolveCurrentTab:cache', url: currentTab.url });
 		}
 		return cachedResults;
 	}
@@ -191,10 +213,10 @@ async function resolveCurrentTab(tabId) {
 		currentTab.url.startsWith('about:') ||
 		currentTab.url.startsWith('chrome:') ||
 		currentTab.url.startsWith('moz-extension:') ||
-		currentTab.url.startsWith('view-source:') ||
-		currentTab.frameId > 0
+		currentTab.url.startsWith('view-source:')
 	) {
-		// early escape internal urls and navigation that occours in frames
+		// early escape internal urls (frame navigations are filtered out by
+		// the webNavigation listeners)
 		return null;
 	}
 
@@ -210,8 +232,11 @@ async function resolveCurrentTab(tabId) {
 			resolvedCache.add(tabId, currentTab.url, results);
 
 			// Only update sidebar if the tab is still active and no navigation occurred
-			if (isSidebarOpen && await isTabStillValidForUpdate(tabId, urlToResolve)) {
-				await updateSidebar(results);
+			const stillValid = isSidebarOpen && await isTabStillValidForUpdate(tabId, urlToResolve);
+			if (stillValid) {
+				await updateSidebar(results, 'high', { source: 'resolveCurrentTab:fresh', url: urlToResolve });
+			} else {
+				trace('send resolved: skipped', { source: 'resolveCurrentTab:fresh', url: shortUrl(urlToResolve), reason: 'tab navigated or inactive' });
 			}
 		}
 	} else {
@@ -225,7 +250,11 @@ async function resolveCurrentTab(tabId) {
 	return results;
 }
 
+// Navigation events also fire for every frame inside a page (e.g. ads,
+// which keep loading); only the top frame (frameId 0) changes the page.
 browser.webNavigation.onCommitted.addListener(async function (details) {
+	if (details.frameId !== 0) return;
+	trace('onCommitted', { tabId: details.tabId, frameId: details.frameId, url: shortUrl(details.url), transition: details.transitionType });
 	const currentTab = await getCurrentTab();
 
 	// Always clear cache for the tab that navigated
@@ -241,10 +270,13 @@ browser.webNavigation.onCommitted.addListener(async function (details) {
 let historyStateTimer = null;
 
 browser.webNavigation.onHistoryStateUpdated.addListener(async (details) => {
+	if (details.frameId !== 0) return;
+	trace('onHistoryStateUpdated', { tabId: details.tabId, frameId: details.frameId, url: shortUrl(details.url) });
 	clearTimeout(historyStateTimer);
 
 	historyStateTimer = setTimeout(async () => {
 		const currentTab = await getCurrentTab();
+		trace('historyState timer fires', { tabId: details.tabId, tabShows: shortUrl(currentTab?.url) });
 		if (isSidebarOpen && currentTab.id === details.tabId) {
 			resolvedCache.remove(details.tabId);
 			await resolveCurrentTab(details.tabId);
@@ -257,12 +289,14 @@ let shouldHighlightLinks = false;
 
 browser.tabs.onActivated.addListener(async activeInfo => {
 	const { tabId } = activeInfo;
+	const tabUrl = (await browser.tabs.get(tabId).catch(() => null))?.url;
+	trace('tabActivated', { tabId, tabShows: shortUrl(tabUrl), cached: !!resolvedCache.request(tabId, tabUrl) });
 
 	// Always check cache first regardless of sidebar state
-	if (resolvedCache.request(tabId)) {
+	if (tabUrl && resolvedCache.request(tabId, tabUrl)) {
 		// If sidebar is open, update it with cached results
 		if (isSidebarOpen) {
-			await updateSidebar(resolvedCache.request(tabId));
+			await updateSidebar(resolvedCache.request(tabId, tabUrl), 'high', { source: 'tabActivated:cache', url: tabUrl });
 		}
 	} else if (isSidebarOpen) {
 		// Only attempt new resolution if sidebar is open AND no cache exists
@@ -276,15 +310,16 @@ browser.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 	if (message.type === 'request_resolve') {
+		trace('request_resolve received', { url: shortUrl(message.url), from: sender?.url ? shortUrl(sender.url) : 'extension' });
 		return (async () => {
 			if (!message.url) {
 				const currentTab = await getCurrentTab();
 
 				// Check cache first
-				if (resolvedCache.request(currentTab.id)) {
-					const cachedResults = resolvedCache.request(currentTab.id);
+				if (resolvedCache.request(currentTab.id, currentTab.url)) {
+					const cachedResults = resolvedCache.request(currentTab.id, currentTab.url);
 					if (isSidebarOpen) {
-						await updateSidebar(cachedResults);
+						await updateSidebar(cachedResults, 'high', { source: 'request_resolve:cache', url: currentTab.url });
 					}
 					return cachedResults;
 				}
@@ -304,7 +339,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 					// Only update the sidebar if the tab is still active and no navigation occurred
 					if (isSidebarOpen && await isTabStillValidForUpdate(tabToResolve, urlToResolve)) {
-						await updateSidebar(results);
+						await updateSidebar(results, 'high', { source: 'request_resolve:fresh', url: urlToResolve });
 					}
 					return results;
 				}
@@ -336,6 +371,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 			return { response: metadata };
 		})();
 	} else if (message.type === 'hash_changed') {
+		trace('hash_changed received', { url: shortUrl(message.url) });
 		return (async () => {
 			const tabId = await findTabByUrl(message.url);
 
@@ -356,7 +392,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 					// Only update the sidebar if it's open and this is still the active tab
 					if (isSidebarOpen && await isTabStillValidForUpdate(tabId, urlToResolve)) {
-						await updateSidebar(results);
+						await updateSidebar(results, 'high', { source: 'hash_changed:fresh', url: urlToResolve });
 					}
 				}
 			}
@@ -447,6 +483,7 @@ async function checkSidebarToUnhighlight(active) {
 			// Update the global sidebar state
 			if (isSidebarOpen !== sidebarPanel) {
 				isSidebarOpen = sidebarPanel;
+				trace('sidebar open state', { open: sidebarPanel });
 
 				// If sidebar just opened, update with cached content for current tab
 				if (isSidebarOpen) {
@@ -454,8 +491,8 @@ async function checkSidebarToUnhighlight(active) {
 					if (currentTab) {
 						// Just show cached results for the current tab
 						// without triggering a new resolution
-						if (resolvedCache.request(currentTab.id)) {
-							await updateSidebar(resolvedCache.request(currentTab.id));
+						if (resolvedCache.request(currentTab.id, currentTab.url)) {
+							await updateSidebar(resolvedCache.request(currentTab.id, currentTab.url), 'high', { source: 'sidebarOpened:cache', url: currentTab.url });
 						} else {
 							// Only resolve if not in cache
 							await resolveCurrentTab(currentTab.id);
@@ -606,6 +643,8 @@ browser.webRequest.onBeforeRequest.addListener(
 );
 
 browser.webNavigation.onBeforeNavigate.addListener(details => {
+	if (details.frameId !== 0) return;
+	trace('onBeforeNavigate', { tabId: details.tabId, frameId: details.frameId, url: shortUrl(details.url) });
 	resolvedCache.remove(details.tabId);
 });
 

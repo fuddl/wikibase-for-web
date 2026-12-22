@@ -24,7 +24,7 @@ export const expectedIdsByLanguage = {
 					?searchprop rdf:type wikibase:BestRank.
 				}
 			OPTIONAL { ?prop t:${instance.props.url} ?url. }
-			}
+			} 
 	`;
 	},
 	cacheTag: ({ instance, params }) =>

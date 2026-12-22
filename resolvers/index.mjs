@@ -10,12 +10,16 @@ import { error429, error5xx } from './test.mjs';
 import wikibases from '../wikibases.mjs';
 import WikiBaseQueryManager from '../queries/index.mjs';
 import Logger from '../modules/Logger.mjs';
+import { trace, shortUrl, bestEntities } from '../modules/trace.mjs';
 
 const queryManager = new WikiBaseQueryManager();
 
 const resolvers = {
 	list: [hash, siteLinks, url, urlMatchPatternByDomain, urlMatchPattern, wikibase, domain, mediawikiCommonsFile, error429, error5xx],
 	abortController: null,
+	abortUrl: null,
+	// resolutions in progress, by url and allowed wikibases
+	inProgress: new Map(),
 };
 
 function uniqueFilter(item, index, self) {
@@ -24,46 +28,55 @@ function uniqueFilter(item, index, self) {
 
 class ResolverCache {
 	constructor() {
-		this.cacheByTabId = new Map(); // Store cache items by tab ID
+		// tab ID → { url, data }: an entry is only valid for the url it was
+		// resolved for, so a tab that navigated never gets its old results
+		this.cacheByTabId = new Map();
 		this.cacheByUrl = new Map(); // Store cache items by URL
 		this.logger = new Logger('wikibase-for-web__cache');
 	}
 
 	/**
 	 * Add a cache item for a specific tab ID and URL.
-	 * If the URL exists in the cache, all tabs with the same URL are updated.
+	 * All tabs currently showing the same URL are updated too.
 	 * @param {number} tabId - The tab ID.
 	 * @param {string} url - The URL of the tab.
 	 * @param {*} data - The result of the resolution process.
 	 */
 	add(tabId = null, url = null, data) {
-		// Add or update the cache for the tab ID
-		if (tabId) {
-			this.cacheByTabId.set(tabId, data);
+		if (tabId && url) {
+			this.cacheByTabId.set(tabId, { url, data });
 			this.logger.info(`Added tab ${tabId} to cache`, data);
 		}
 		if (url) {
 			this.cacheByUrl.set(url, data);
 			this.logger.info(`Added ${url} to cache`, data);
-		}
 
-		browser.tabs.query({ url: url }, tabs => {
-			tabs.forEach(tab => {
-				this.cacheByTabId.set(tab.id, data);
+			browser.tabs.query({ url: url }, tabs => {
+				(tabs ?? []).forEach(tab => {
+					// the tab may have navigated on by the time this runs
+					if (tab.url === url) {
+						this.cacheByTabId.set(tab.id, { url, data });
+					}
+				});
 			});
-		});
+		}
 	}
 
 	/**
 	 * Retrieve the cached data for a tab ID or URL.
 	 * @param {number|string} identifier - The tab ID or URL.
+	 * @param {string} [url] - For a tab ID: the URL the tab shows now; an
+	 *   entry resolved for any other URL is not returned.
 	 * @returns {*} - The cached result, or undefined if not found.
 	 */
-	request(identifier) {
+	request(identifier, url) {
 		if (typeof identifier === 'number') {
+			const entry = this.cacheByTabId.get(identifier);
+			if (!entry || (url !== undefined && entry.url !== url)) {
+				return undefined;
+			}
 			this.logger.info(`Fullfiled request of tab ${identifier}`);
-			// Request by tab ID
-			return this.cacheByTabId.get(identifier);
+			return entry.data;
 		} else if (typeof identifier === 'string') {
 			this.logger.info(`Fullfiled request ${identifier}`);
 			// Request by URL
@@ -76,72 +89,97 @@ class ResolverCache {
 
 	/**
 	 * Remove a cache item for a specific tab ID or URL.
-	 * If the URL is removed, all associated tabs are cleared.
+	 * The tab's own entry is removed at once, so a lookup right after this
+	 * call cannot find it; the url's entry is dropped once no tab shows it.
 	 * @param {number|string} identifier - The tab ID or URL.
 	 */
 	remove(identifier) {
 		if (typeof identifier === 'number') {
-			// Remove by tab ID
-			this._getUrlByTabId(identifier).then(url => {
-				this.cacheByTabId.delete(identifier);
-				if (url) {
-					// Check if any tabs with this URL still exist
-					browser.tabs.query({ url: url }, tabs => {
-						if (tabs.length === 0) {
-							this.cacheByUrl.delete(url);
-						}
-					});
-				}
-			});
+			const url = this.cacheByTabId.get(identifier)?.url;
+			this.cacheByTabId.delete(identifier);
+			if (url) {
+				// Check if any tabs with this URL still exist
+				browser.tabs.query({ url: url }, tabs => {
+					if ((tabs ?? []).length === 0) {
+						this.cacheByUrl.delete(url);
+					}
+				});
+			}
 		} else if (typeof identifier === 'string') {
 			// Remove by URL and clear all associated tabs
-			browser.tabs.query({ url: identifier }, tabs => {
-				tabs.forEach(tab => this.cacheByTabId.delete(tab.id));
-				this.logger.info(`Removed tab ${tabId} from cache`);
-				this.cacheByUrl.delete(identifier);
-			});
-		}
-	}
-
-	/**
-	 * Helper method to find the URL associated with a tab ID.
-	 * @param {number} tabId - The tab ID.
-	 * @returns {string|null} - The URL associated with the tab, or null if not found.
-	 */
-	_getUrlByTabId(tabId) {
-		return new Promise(resolve => {
-			browser.tabs.get(tabId, tab => {
-				if (browser.runtime.lastError) {
-					resolve(null); // Handle cases where the tab might not exist
-				} else {
-					resolve(tab.url);
+			for (const [tabId, entry] of this.cacheByTabId) {
+				if (entry.url === identifier) {
+					this.cacheByTabId.delete(tabId);
 				}
-			});
-		});
+			}
+			this.cacheByUrl.delete(identifier);
+			this.logger.info(`Removed ${identifier} from cache`);
+		}
 	}
 }
 
 const resolvedCache = new ResolverCache();
 
-resolvers.resolve = async function (url, allowedWikibases = null, options = {}) {
-	const showProgress = options.progress ?? false;
-	const shouldAbortGlobal = options.abort ?? false;
-
+// Resolves a url to candidates. Several events ask for the same url at
+// nearly the same time (navigation, history state, hash change, the
+// sidebar opening …): those requests share one run instead of cancelling
+// and restarting it. With `abort`, a run for another url cancels the
+// previous one; a cancelled run resolves to null and is not cached, so
+// partial results never reach the sidebar.
+resolvers.resolve = function (url, allowedWikibases = null, options = {}) {
 	if (resolvedCache.request(url)) {
-		return resolvedCache.request(url);
+		trace('resolve: url cache hit', { url: shortUrl(url), entity: bestEntities(resolvedCache.request(url)) });
+		return Promise.resolve(resolvedCache.request(url));
 	}
-
-	let signal = null;
-	if (shouldAbortGlobal) {
-		if (this.abortController) {
+	const key = JSON.stringify([url, allowedWikibases]);
+	const running = this.inProgress.get(key);
+	// a run that was cancelled but has not returned yet is not joined
+	if (running && !running.controller.signal.aborted) {
+		trace('resolve: joins running run', { url: shortUrl(url), run: running.id });
+		if (options.abort) {
+			// a later navigation elsewhere must still be able to cancel it
+			this.abortController = running.controller;
+			this.abortUrl = url;
+		}
+		return running.promise;
+	}
+	const controller = new AbortController();
+	const id = (this.runCounter = (this.runCounter ?? 0) + 1);
+	if (options.abort) {
+		if (this.abortController && this.abortUrl !== url) {
+			const stillRunning = [...this.inProgress.values()].some(
+				run => run.controller === this.abortController,
+			);
+			if (stillRunning && !this.abortController.signal.aborted) {
+				trace('resolve: cancels run', { of: shortUrl(this.abortUrl), for: shortUrl(url) });
+			}
 			this.abortController.abort();
 		}
-		this.abortController = new AbortController();
-		signal = this.abortController.signal;
-	} else {
-		const localAbortController = new AbortController();
-		signal = localAbortController.signal;
+		this.abortController = controller;
+		this.abortUrl = url;
 	}
+	trace('resolve: run starts', { run: id, url: shortUrl(url), abortable: !!options.abort, progress: !!options.progress, wikibases: allowedWikibases ?? 'all' });
+	const promise = resolveFresh
+		.call(this, url, allowedWikibases, options, controller.signal)
+		.then(result => {
+			trace(result === null ? 'resolve: run cancelled' : 'resolve: run finished', {
+				run: id,
+				url: shortUrl(url),
+				entity: result === null ? '-' : bestEntities(result),
+			});
+			return result;
+		})
+		.finally(() => {
+			if (this.inProgress.get(key)?.promise === promise) {
+				this.inProgress.delete(key);
+			}
+		});
+	this.inProgress.set(key, { promise, controller, id });
+	return promise;
+};
+
+async function resolveFresh(url, allowedWikibases, options, signal) {
+	const showProgress = options.progress ?? false;
 
 	const settings = await browser.storage.sync.get('disabledResolvers');
 	const disabledResolvers = settings.disabledResolvers !== undefined
@@ -204,6 +242,12 @@ resolvers.resolve = async function (url, allowedWikibases = null, options = {}) 
 								}
 								candidates = [...candidates, ...applies];
 							}
+							trace('resolver done', {
+								url: shortUrl(url),
+								resolver: resolver.id,
+								wikibase: name,
+								found: results.map(r => `${r.id}@${r.specificity}`),
+							});
 
 							if (showProgress) {
 								await browser.runtime.sendMessage({
@@ -236,9 +280,14 @@ resolvers.resolve = async function (url, allowedWikibases = null, options = {}) 
 		);
 	} catch (e) {
 		if (e.name === 'AbortError') {
-			return candidates.filter(uniqueFilter);
+			return null;
 		}
 		throw e;
+	}
+
+	// cancelled: whatever resolved so far is incomplete
+	if (signal.aborted) {
+		return null;
 	}
 
 	candidates = candidates.filter(uniqueFilter);
@@ -248,6 +297,6 @@ resolvers.resolve = async function (url, allowedWikibases = null, options = {}) 
 	resolvedCache.add(null, url, candidates);
 
 	return candidates;
-};
+}
 
 export { resolvers, resolvedCache };

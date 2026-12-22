@@ -5,6 +5,15 @@ import { organiseView } from './organise-view.js';
 import Main from '../components/Main.mjs';
 import WikiBaseEntityManager from '../modules/WikiBaseEntityManager.mjs';
 import { DesignatorRefresher } from '../modules/DesignatorRefresher.mjs';
+import { initTrace, trace, shortUrl, bestEntities } from '../modules/trace.mjs';
+
+initTrace('sidebar');
+// the url of the most recent resolving_started, to spot late renders
+let resolvingUrl = null;
+// Increases with every message that decides what the sidebar shows. A
+// 'resolved' message waits for its entity to load; if a newer message came
+// in meanwhile, rendering the older one would overwrite the newer view.
+let latestView = 0;
 
 const html = htm.bind(h);
 const manager = new WikiBaseEntityManager({
@@ -86,6 +95,7 @@ class Sidebar extends Component {
 				!prevState.otherEntities
 			) {
 				(async () => {
+					trace('sidebar sends request_resolve', { reason: 'nothing shown' });
 					await browser.runtime.sendMessage({
 						type: 'request_resolve',
 					});
@@ -96,6 +106,9 @@ class Sidebar extends Component {
 
 	handleMessage = async message => {
 		if (message.type === 'resolving_started') {
+			latestView++;
+			resolvingUrl = message.url;
+			trace('got resolving_started', { url: shortUrl(message.url), clears: this.state.entity?.id ?? '(nothing)' });
 			this.setState({
 				resolvingProgress: {
 					url: message.url,
@@ -141,6 +154,21 @@ class Sidebar extends Component {
 			return Promise.resolve('done');
 		} else if (message.type === 'resolved') {
 			const incomingPriority = message.priority ?? 'high';
+			const receivedAt = Date.now();
+			// a low-priority update may be dropped below, so it must not
+			// supersede anything
+			const view = incomingPriority === 'low' ? latestView : ++latestView;
+			const superseded = stage => {
+				if (view === latestView) return false;
+				trace('resolved superseded', { for: shortUrl(message.url), stage, waitedMs: Date.now() - receivedAt });
+				return true;
+			};
+			trace('got resolved', {
+				for: shortUrl(message.url),
+				entity: bestEntities(message.candidates),
+				resolving: shortUrl(resolvingUrl),
+				showing: this.state.entity?.id ?? '(nothing)',
+			});
 
 			// Determine the best-match entity id from candidates without fully resolving yet
 			const organised = await organiseView(message, manager);
@@ -154,6 +182,11 @@ class Sidebar extends Component {
 				this.state.displayPriority === 'high' &&
 				!isSameEntity
 			) {
+				trace('resolved dropped', { for: shortUrl(message.url), entity: incomingEntityId, reason: 'low priority' });
+				return Promise.resolve('done');
+			}
+
+			if (superseded('after organising')) {
 				return Promise.resolve('done');
 			}
 
@@ -166,6 +199,16 @@ class Sidebar extends Component {
 			const currentEntity = incomingEntityId
 				? await manager.add(incomingEntityId)
 				: null;
+			if (superseded('after loading the entity')) {
+				return Promise.resolve('done');
+			}
+			trace('renders resolved', {
+				for: shortUrl(message.url),
+				entity: organised.bestMatches.length === 1 ? incomingEntityId : `${organised.bestMatches.length} to choose from`,
+				waitedMs: Date.now() - receivedAt,
+				// another page started resolving while this one was loading
+				late: !!message.url && !!resolvingUrl && message.url !== resolvingUrl,
+			});
 			this.setState({
 				suggestions:
 					organised?.betterProps.length > 0 ? organised.betterProps : 0,
@@ -178,6 +221,7 @@ class Sidebar extends Component {
 			scrollToTopInstantly();
 			return Promise.resolve('done');
 		} else if (message.type === 'update_entity') {
+			trace('got update_entity', { entity: message.entity, priority: message.priority ?? 'high', showing: this.state.entity?.id ?? '(nothing)' });
 			const updatedIsCurrent = this.state.entity?.id === message.entity;
 			const isCurrentJob = message?.jobId == this.state.viewId;
 			const incomingPriority = message.priority ?? 'high';
@@ -200,6 +244,8 @@ class Sidebar extends Component {
 			}
 			return Promise.resolve('done');
 		} else if (message.type === 'navigate') {
+			latestView++;
+			trace('got navigate', { entity: message.entity });
 			await this.setState({
 				entity: await manager.add(message.entity, false),
 				suggestions: null,
