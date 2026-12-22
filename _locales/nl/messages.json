@@ -519,5 +519,194 @@
          "example": "bar"
        }
      }
+   },
+   "resolve_from": {
+      "message": "Oplossen via"
+   },
+   "all_wikibases": {
+      "message": "Alle wikibases"
+   },
+   "match_via_domain": {
+      "message": "Koppelen aan $INSTANCE$ via domeinnaam",
+      "placeholders": {
+         "instance": {
+            "content": "$1",
+            "example": "Wikidata"
+         }
+      }
+   },
+   "resolver_hash_name": {
+      "message": "URL-fragment"
+   },
+   "resolver_hash_desc": {
+      "message": "Vindt een entiteit-ID in het URL-fragment (bijv. https://example.com/#wikidata:Q42)."
+   },
+   "resolver_sitelinks_name": {
+      "message": "Sitelinks"
+   },
+   "resolver_sitelinks_desc": {
+      "message": "Koppelt een wiki aan een item via de sitelinks."
+   },
+   "resolving_taking_long": {
+      "message": "Het oplossen duurt langer dan verwacht. Mogelijk is er een probleem."
+   },
+   "resolver_url_name": {
+      "message": "URL"
+   },
+   "resolver_url_desc": {
+      "message": "Vergelijkt de URL met website-gerelateerde URL-eigenschappen."
+   },
+   "resolver_urlMatchPatternByDomain_name": {
+      "message": "URL-patronen per domeinnaam"
+   },
+   "resolver_urlMatchPatternByDomain_desc": {
+      "message": "Lost URL’s op met URL-patronen met een bekende domeinnaam."
+   },
+   "resolver_urlMatchPattern_name": {
+      "message": "URL-patronen"
+   },
+   "resolver_urlMatchPattern_desc": {
+      "message": "Lost URL’s op met URL-patronen zonder vaste domeinnaam."
+   },
+   "resolver_wikibase_name": {
+      "message": "Wikibase-URL"
+   },
+   "resolver_wikibase_desc": {
+      "message": "Herkent direct de URL van een Wikibase-item of -eigenschap."
+   },
+   "resolver_mediawikiCommonsFile_name": {
+      "message": "Wikimedia Commons-bestand"
+   },
+   "resolver_mediawikiCommonsFile_desc": {
+      "message": "Lost URL’s van Wikimedia Commons-bestanden op naar hun gestructureerde-gegevensentiteit (M-id)."
+   },
+   "resolver_domain_name": {
+      "message": "Domeinnaam"
+   },
+   "resolver_domain_desc": {
+      "message": "Koppelt de domeinnaam van de website aan een item."
+   },
+   "resolver_error429_name": {
+      "message": "Test: altijd 429"
+   },
+   "resolver_error429_desc": {
+      "message": "Deze resolver mislukt altijd met een 429-fout (rate limit). Alleen voor testdoeleinden."
+   },
+   "resolver_error5xx_name": {
+      "message": "Test: altijd 5xx"
+   },
+   "resolver_error5xx_desc": {
+      "message": "Deze resolver mislukt altijd met een serverfout 500. Alleen voor testdoeleinden."
+   },
+   "resolving_results": {
+      "message": "Gevonden resultaten"
+   },
+   "resolving_rate_limit": {
+      "message": "Beperkt door de server. Opnieuw proberen…"
+   },
+   "resolving_error_prefix": {
+      "message": "Fout"
+   },
+   "resolving_ignore_button": {
+      "message": "Voorlopig negeren"
+   },
+   "resolving_or": {
+      "message": "of"
+   },
+   "resolving_disable_permanently": {
+      "message": "permanent uitschakelen"
+   },
+   "resolving_content": {
+      "message": "Inhoud wordt opgelost…"
+   },
+   "forms": {
+      "message": "Vormen"
+   },
+   "additional_forms": {
+      "message": "Aanvullende vormen"
+   },
+   "lemma": {
+      "message": "Lemma"
+   },
+   "edit_queue_job_claim_create": {
+      "message": "Bewering toevoegen"
+   },
+   "edit_queue_job_qualifier_set": {
+      "message": "Kwalificatie instellen"
+   },
+   "edit_queue_job_reference_set": {
+      "message": "Bronvermelding instellen"
+   },
+   "edit_queue_job_sitelink_set": {
+      "message": "Sitelink instellen"
+   },
+   "edit_queue_job_labels_add": {
+      "message": "Label toevoegen"
+   },
+   "edit_queue_job_lemma_set": {
+      "message": "Lemma instellen"
+   },
+   "edit_queue_job_lemma_edit": {
+      "message": "Lemma bewerken"
+   },
+   "edit_queue_job_lemma_remove": {
+      "message": "Lemma verwijderen"
+   },
+   "edit_queue_job_description_set": {
+      "message": "Omschrijving instellen"
+   },
+   "edit_queue_job_entity_create": {
+      "message": "Entiteit aanmaken"
+   },
+   "edit_queue_job_resolver_add": {
+      "message": "URL-koppeling toevoegen"
+   },
+   "edit_queue_status_partial_failed": {
+      "message": "$DONE$ van $TOTAL$ klaar · $FAILED$ mislukt",
+      "placeholders": {
+         "done": {
+            "content": "$1"
+         },
+         "total": {
+            "content": "$2"
+         },
+         "failed": {
+            "content": "$3"
+         }
+      }
+   },
+   "edit_queue_status_all_complete": {
+      "message": "Alle $TOTAL$ bewerkingen voltooid",
+      "placeholders": {
+         "total": {
+            "content": "$1"
+         }
+      }
+   },
+   "edit_queue_status_partial": {
+      "message": "$DONE$ van $TOTAL$ klaar",
+      "placeholders": {
+         "done": {
+            "content": "$1"
+         },
+         "total": {
+            "content": "$2"
+         }
+      }
+   },
+   "edit_queue_retry": {
+      "message": "Opnieuw proberen"
+   },
+   "edit_queue_retrying": {
+      "message": "Opnieuw proberen…"
+   },
+   "edit_queue_clear": {
+      "message": "Voltooide wissen"
+   },
+   "edit_queue_empty_title": {
+      "message": "Bewerkingswachtrij"
+   },
+   "edit_queue_empty_desc": {
+      "message": "Geen bewerkingen bezig."
    }
- }
+}

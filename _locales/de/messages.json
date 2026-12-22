@@ -462,5 +462,207 @@
         "example": "transitive"
       }
     }
+  },
+  "resolve_from": {
+    "message": "Auflösen über"
+  },
+  "all_wikibases": {
+    "message": "Alle Wikibases"
+  },
+  "match_via_domain": {
+    "message": "Abgleich mit $INSTANCE$ anhand des Domainnamens",
+    "placeholders": {
+      "instance": {
+        "content": "$1",
+        "example": "Wikidata"
+      }
+    }
+  },
+  "resolver_hash_name": {
+    "message": "URL-Fragment"
+  },
+  "resolver_hash_desc": {
+    "message": "Findet eine Entitäts-ID im URL-Fragment (z. B. https://example.com/#wikidata:Q42)."
+  },
+  "resolver_sitelinks_name": {
+    "message": "Sitelinks"
+  },
+  "resolver_sitelinks_desc": {
+    "message": "Ordnet ein Wiki über seine Sitelinks einem Datenobjekt zu."
+  },
+  "resolving_taking_long": {
+    "message": "Die Auflösung dauert länger als erwartet. Möglicherweise gibt es ein Problem."
+  },
+  "resolver_url_name": {
+    "message": "URL"
+  },
+  "resolver_url_desc": {
+    "message": "Vergleicht die URL mit websitebezogenen URL-Eigenschaften."
+  },
+  "resolver_urlMatchPatternByDomain_name": {
+    "message": "URL-Muster nach Domainname"
+  },
+  "resolver_urlMatchPatternByDomain_desc": {
+    "message": "Löst URLs mithilfe von URL-Mustern mit bekanntem Domainnamen auf."
+  },
+  "resolver_urlMatchPattern_name": {
+    "message": "URL-Muster"
+  },
+  "resolver_urlMatchPattern_desc": {
+    "message": "Löst URLs mithilfe von URL-Mustern ohne festgelegten Domainnamen auf."
+  },
+  "resolver_wikibase_name": {
+    "message": "Wikibase-URL"
+  },
+  "resolver_wikibase_desc": {
+    "message": "Erkennt direkt die URL eines Wikibase-Datenobjekts oder einer Eigenschaft."
+  },
+  "resolver_mediawikiCommonsFile_name": {
+    "message": "Wikimedia-Commons-Datei"
+  },
+  "resolver_mediawikiCommonsFile_desc": {
+    "message": "Löst URLs von Wikimedia-Commons-Dateien zu ihrer strukturierten Datenentität (M-ID) auf."
+  },
+  "resolver_domain_name": {
+    "message": "Domainname"
+  },
+  "resolver_domain_desc": {
+    "message": "Ordnet den Domainnamen der Website einem Datenobjekt zu."
+  },
+  "resolver_error429_name": {
+    "message": "Test: immer 429"
+  },
+  "resolver_error429_desc": {
+    "message": "Dieser Resolver schlägt immer mit dem Fehler 429 (Rate Limit) fehl. Nur für Testzwecke."
+  },
+  "resolver_error5xx_name": {
+    "message": "Test: immer 5xx"
+  },
+  "resolver_error5xx_desc": {
+    "message": "Dieser Resolver schlägt immer mit einem Serverfehler 500 fehl. Nur für Testzwecke."
+  },
+  "resolving_results": {
+    "message": "Gefundene Ergebnisse"
+  },
+  "resolving_rate_limit": {
+    "message": "Vom Server gedrosselt. Neuer Versuch …"
+  },
+  "resolving_error_prefix": {
+    "message": "Fehler"
+  },
+  "resolving_ignore_button": {
+    "message": "Vorerst ignorieren"
+  },
+  "resolving_or": {
+    "message": "oder"
+  },
+  "resolving_disable_permanently": {
+    "message": "dauerhaft deaktivieren"
+  },
+  "resolving_content": {
+    "message": "Inhalt wird aufgelöst …"
+  },
+  "gloss_derived_from_format": {
+    "message": " ⇐ $FOO$/$BAR$",
+    "placeholders": {
+      "FOO": {
+        "content": "$1",
+        "example": "foo"
+      },
+      "BAR": {
+        "content": "$1",
+        "example": "bar"
+      }
+    }
+  },
+  "forms": {
+    "message": "Formen"
+  },
+  "additional_forms": {
+    "message": "Weitere Formen"
+  },
+  "lemma": {
+    "message": "Lemma"
+  },
+  "edit_queue_job_claim_create": {
+    "message": "Aussage hinzufügen"
+  },
+  "edit_queue_job_qualifier_set": {
+    "message": "Qualifikator setzen"
+  },
+  "edit_queue_job_reference_set": {
+    "message": "Referenz setzen"
+  },
+  "edit_queue_job_sitelink_set": {
+    "message": "Sitelink setzen"
+  },
+  "edit_queue_job_labels_add": {
+    "message": "Bezeichnung hinzufügen"
+  },
+  "edit_queue_job_lemma_set": {
+    "message": "Lemma setzen"
+  },
+  "edit_queue_job_lemma_edit": {
+    "message": "Lemma bearbeiten"
+  },
+  "edit_queue_job_lemma_remove": {
+    "message": "Lemma entfernen"
+  },
+  "edit_queue_job_description_set": {
+    "message": "Beschreibung setzen"
+  },
+  "edit_queue_job_entity_create": {
+    "message": "Entität erstellen"
+  },
+  "edit_queue_job_resolver_add": {
+    "message": "URL-Zuordnung hinzufügen"
+  },
+  "edit_queue_status_partial_failed": {
+    "message": "$DONE$ von $TOTAL$ erledigt · $FAILED$ fehlgeschlagen",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "failed": {
+        "content": "$3"
+      }
+    }
+  },
+  "edit_queue_status_all_complete": {
+    "message": "Alle $TOTAL$ Bearbeitungen abgeschlossen",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
+  },
+  "edit_queue_status_partial": {
+    "message": "$DONE$ von $TOTAL$ erledigt",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "edit_queue_retry": {
+    "message": "Erneut versuchen"
+  },
+  "edit_queue_retrying": {
+    "message": "Neuer Versuch …"
+  },
+  "edit_queue_clear": {
+    "message": "Erledigte entfernen"
+  },
+  "edit_queue_empty_title": {
+    "message": "Bearbeitungswarteschlange"
+  },
+  "edit_queue_empty_desc": {
+    "message": "Keine Bearbeitungen in Arbeit."
   }
 }

@@ -36,5 +36,597 @@
         "example": "universe"
       }
     }
+  },
+  "resolve_from": {
+    "message": "ਇਸ ਤੋਂ ਹੱਲ ਕਰੋ"
+  },
+  "all_wikibases": {
+    "message": "ਸਾਰੇ ਵਿਕੀਬੇਸ"
+  },
+  "add_claims": {
+    "message": "ਦਾਅਵੇ ਜੋੜੋ"
+  },
+  "add_claims_to": {
+    "message": "$SUBJECT$ ਵਿੱਚ ਦਾਅਵੇ ਜੋੜੋ।",
+    "placeholders": {
+      "subject": {
+        "content": "$1",
+        "example": "wikidata:Q42"
+      }
+    }
+  },
+  "add_claims_to_many": {
+    "message": "ਕਈ ਇਕਾਈਆਂ ਵਿੱਚ ਦਾਅਵੇ ਜੋੜੋ"
+  },
+  "flip_claim_direction": {
+    "message": "ਦਾਅਵੇ ਦੀ ਦਿਸ਼ਾ ਉਲਟਾਓ"
+  },
+  "search_ids": {
+    "message": "ID ਖੋਜੋ"
+  },
+  "no_claims": {
+    "message": "ਹਾਲੇ ਕੋਈ ਦਾਅਵੇ ਨਹੀਂ ਹਨ।"
+  },
+  "placeholder_example_text": {
+    "message": "ਜਿਵੇਂ ‘$EXAMPLE$’",
+    "placeholders": {
+      "example": {
+        "content": "$1",
+        "example": "On the Origin of Species by Means of Natural Selection"
+      }
+    }
+  },
+  "placeholder_example_amount": {
+    "message": "ਜਿਵੇਂ ‘$AMOUNT$’",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "15000"
+      }
+    }
+  },
+  "no_ids_for_following_type": {
+    "message": "ਹੇਠ ਲਿਖੀਆਂ ਕਿਸਮਾਂ ਲਈ ਕੋਈ ਜਾਣੇ-ਪਛਾਣੇ ID ਗੁਣ ਨਹੀਂ ਹਨ:"
+  },
+  "placeholder_example_date": {
+    "message": "ਜਿਵੇਂ `$DATE$`",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "+1855-00-00"
+      }
+    }
+  },
+  "amount": {
+    "message": "ਮਾਤਰਾ"
+  },
+  "unit": {
+    "message": "ਇਕਾਈ"
+  },
+  "placeholder_example_unit": {
+    "message": "ਜਿਵੇਂ ‘$UNIT$’",
+    "placeholders": {
+      "unit": {
+        "content": "$1",
+        "example": "metre"
+      }
+    }
+  },
+  "searching_ids": {
+    "message": "ਉਮੀਦ ਕੀਤੇ ID ਖੋਜੇ ਜਾ ਰਹੇ ਹਨ…"
+  },
+  "no_language_selected": {
+    "message": "ਕੋਈ ਭਾਸ਼ਾ ਨਹੀਂ ਚੁਣੀ ਗਈ"
+  },
+  "preferred_languages": {
+    "message": "ਪਸੰਦੀਦਾ ਭਾਸ਼ਾਵਾਂ"
+  },
+  "other_languages": {
+    "message": "ਹੋਰ ਭਾਸ਼ਾਵਾਂ"
+  },
+  "match_via_sitelink": {
+    "message": "ਸਾਈਟ ਲਿੰਕ ਰਾਹੀਂ $INSTANCE$ ਨਾਲ ਮਿਲਾਓ",
+    "placeholders": {
+      "instance": {
+        "content": "$1",
+        "example": "Wikidata"
+      }
+    }
+  },
+  "match_via_external_id": {
+    "message": "ID ਰਾਹੀਂ $INSTANCE$ ਨਾਲ ਮਿਲਾਓ",
+    "placeholders": {
+      "instance": {
+        "content": "$1",
+        "example": "Wikidata"
+      }
+    }
+  },
+  "match_via_url": {
+    "message": "URL ਰਾਹੀਂ $INSTANCE$ ਨਾਲ ਮਿਲਾਓ",
+    "placeholders": {
+      "instance": {
+        "content": "$1",
+        "example": "Wikidata"
+      }
+    }
+  },
+  "match_via_domain": {
+    "message": "ਡੋਮੇਨ ਨਾਮ ਰਾਹੀਂ $INSTANCE$ ਨਾਲ ਮਿਲਾਓ",
+    "placeholders": {
+      "instance": {
+        "content": "$1",
+        "example": "Wikidata"
+      }
+    }
+  },
+  "resolver_hash_name": {
+    "message": "URL ਫ੍ਰੈਗਮੈਂਟ"
+  },
+  "resolver_hash_desc": {
+    "message": "URL ਫ੍ਰੈਗਮੈਂਟ ਵਿੱਚ ਇਕਾਈ ID ਨਾਲ ਮਿਲਾਉਂਦਾ ਹੈ (ਜਿਵੇਂ https://example.com/#wikidata:Q42)।"
+  },
+  "resolver_sitelinks_name": {
+    "message": "ਸਾਈਟ ਲਿੰਕ"
+  },
+  "resolver_sitelinks_desc": {
+    "message": "ਸਾਈਟ ਲਿੰਕਾਂ ਰਾਹੀਂ ਇੱਕ ਵਿਕੀ ਨੂੰ ਆਈਟਮ ਨਾਲ ਮਿਲਾਉਂਦਾ ਹੈ।"
+  },
+  "resolving_taking_long": {
+    "message": "ਹੱਲ ਕਰਨ ਵਿੱਚ ਉਮੀਦ ਨਾਲੋਂ ਵੱਧ ਸਮਾਂ ਲੱਗ ਰਿਹਾ ਹੈ। ਕੋਈ ਸਮੱਸਿਆ ਹੋ ਸਕਦੀ ਹੈ।"
+  },
+  "resolver_url_name": {
+    "message": "URL"
+  },
+  "resolver_url_desc": {
+    "message": "URL ਨੂੰ ਵੈੱਬਸਾਈਟ ਨਾਲ ਸੰਬੰਧਿਤ URL ਗੁਣਾਂ ਨਾਲ ਮਿਲਾਉਂਦਾ ਹੈ।"
+  },
+  "resolver_urlMatchPatternByDomain_name": {
+    "message": "ਡੋਮੇਨ ਨਾਮ ਅਨੁਸਾਰ URL ਪੈਟਰਨ"
+  },
+  "resolver_urlMatchPatternByDomain_desc": {
+    "message": "ਜਾਣੇ-ਪਛਾਣੇ ਡੋਮੇਨ ਨਾਮ ਵਾਲੇ URL ਪੈਟਰਨਾਂ ਨਾਲ URL ਹੱਲ ਕਰਦਾ ਹੈ।"
+  },
+  "resolver_urlMatchPattern_name": {
+    "message": "URL ਪੈਟਰਨ"
+  },
+  "resolver_urlMatchPattern_desc": {
+    "message": "ਬਿਨਾਂ ਤੈਅ ਡੋਮੇਨ ਨਾਮ ਵਾਲੇ URL ਪੈਟਰਨਾਂ ਨਾਲ URL ਹੱਲ ਕਰਦਾ ਹੈ।"
+  },
+  "resolver_wikibase_name": {
+    "message": "ਵਿਕੀਬੇਸ URL"
+  },
+  "resolver_wikibase_desc": {
+    "message": "ਵਿਕੀਬੇਸ ਆਈਟਮ ਜਾਂ ਗੁਣ ਦੇ URL ਨੂੰ ਸਿੱਧਾ ਮਿਲਾਉਂਦਾ ਹੈ।"
+  },
+  "resolver_mediawikiCommonsFile_name": {
+    "message": "ਵਿਕੀਮੀਡੀਆ ਕਾਮਨਜ਼ ਫ਼ਾਈਲ"
+  },
+  "resolver_mediawikiCommonsFile_desc": {
+    "message": "ਵਿਕੀਮੀਡੀਆ ਕਾਮਨਜ਼ ਫ਼ਾਈਲ URL ਨੂੰ ਉਹਨਾਂ ਦੀ ਸੰਰਚਿਤ ਡਾਟਾ ਇਕਾਈ (M-id) ਨਾਲ ਹੱਲ ਕਰਦਾ ਹੈ।"
+  },
+  "resolver_domain_name": {
+    "message": "ਡੋਮੇਨ ਨਾਮ"
+  },
+  "resolver_domain_desc": {
+    "message": "ਵੈੱਬਸਾਈਟ ਦੇ ਡੋਮੇਨ ਨਾਮ ਨੂੰ ਆਈਟਮ ਨਾਲ ਮਿਲਾਉਂਦਾ ਹੈ।"
+  },
+  "resolver_error429_name": {
+    "message": "ਟੈਸਟ: ਹਮੇਸ਼ਾ 429"
+  },
+  "resolver_error429_desc": {
+    "message": "ਇਹ ਰਿਜ਼ੋਲਵਰ ਹਮੇਸ਼ਾ 429 (ਦਰ ਸੀਮਾ) ਗਲਤੀ ਨਾਲ ਫੇਲ੍ਹ ਹੁੰਦਾ ਹੈ। ਸਿਰਫ਼ ਟੈਸਟ ਲਈ।"
+  },
+  "resolver_error5xx_name": {
+    "message": "ਟੈਸਟ: ਹਮੇਸ਼ਾ 5xx"
+  },
+  "resolver_error5xx_desc": {
+    "message": "ਇਹ ਰਿਜ਼ੋਲਵਰ ਹਮੇਸ਼ਾ 500 ਸਰਵਰ ਗਲਤੀ ਨਾਲ ਫੇਲ੍ਹ ਹੁੰਦਾ ਹੈ। ਸਿਰਫ਼ ਟੈਸਟ ਲਈ।"
+  },
+  "resolving_results": {
+    "message": "ਮਿਲੇ ਨਤੀਜੇ"
+  },
+  "resolving_rate_limit": {
+    "message": "ਸਰਵਰ ਨੇ ਦਰ ਸੀਮਤ ਕੀਤੀ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ…"
+  },
+  "resolving_error_prefix": {
+    "message": "ਗਲਤੀ"
+  },
+  "resolving_ignore_button": {
+    "message": "ਹਾਲੇ ਲਈ ਅਣਡਿੱਠਾ ਕਰੋ"
+  },
+  "resolving_or": {
+    "message": "ਜਾਂ"
+  },
+  "resolving_disable_permanently": {
+    "message": "ਸਥਾਈ ਤੌਰ ’ਤੇ ਬੰਦ ਕਰੋ"
+  },
+  "edit_button": {
+    "message": "ਸੋਧੋ"
+  },
+  "edit_descriptions": {
+    "message": "ਵੇਰਵੇ ਸੋਧੋ"
+  },
+  "set_lemma": {
+    "message": "ਲੈਮਾ ਸੈੱਟ ਕਰੋ"
+  },
+  "edit_lemmas": {
+    "message": "ਲੈਮੇ ਸੋਧੋ"
+  },
+  "edit_lemma": {
+    "message": "ਲੈਮਾ ਸੋਧੋ"
+  },
+  "aquiring_metadata": {
+    "message": "ਮੈਟਾਡਾਟਾ ਪ੍ਰਾਪਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…"
+  },
+  "resolving_content": {
+    "message": "ਸਮੱਗਰੀ ਹੱਲ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ…"
+  },
+  "set_alias": {
+    "message": "ਉਪਨਾਮ ਸੈੱਟ ਕਰੋ"
+  },
+  "set_label_or_alias": {
+    "message": "$1 ਵਿੱਚ ਲੇਬਲ ਜਾਂ ਉਪਨਾਮ ਸੈੱਟ ਕਰੋ",
+    "placeholders": {
+      "language": {
+        "content": "$1",
+        "example": "en"
+      }
+    }
+  },
+  "set_description": {
+    "message": "$1 ਲਈ ਵੇਰਵਾ ਸੈੱਟ ਕਰੋ",
+    "placeholders": {
+      "language": {
+        "content": "$1",
+        "example": "en"
+      }
+    }
+  },
+  "set_sitelink": {
+    "message": "ਸਾਈਟ ਲਿੰਕ ਸੈੱਟ ਕਰੋ"
+  },
+  "dismiss_action": {
+    "message": "ਇਹ ਸੁਨੇਹਾ ਖਾਰਜ ਕਰੋ"
+  },
+  "search_item_placeholder": {
+    "message": "ਲੇਬਲ ਜਾਂ ਉਪਨਾਮ ਨਾਲ ਆਈਟਮਾਂ ਖੋਜੋ।"
+  },
+  "search_lexeme_placeholder": {
+    "message": "ਲੈਮਾ ਜਾਂ ਰੂਪ ਨਾਲ ਸ਼ਬਦ-ਇਕਾਈਆਂ ਖੋਜੋ।"
+  },
+  "search_sense_placeholder": {
+    "message": "ਲੈਮਾ ਨਾਲ ਸ਼ਬਦ-ਇਕਾਈ ਦੇ ਅਰਥ ਖੋਜੋ।"
+  },
+  "search_property_placeholder": {
+    "message": "ਲੇਬਲ ਜਾਂ ਉਪਨਾਮ ਨਾਲ ਗੁਣ ਖੋਜੋ।"
+  },
+  "search_unit_placeholder": {
+    "message": "ਲੇਬਲ ਜਾਂ ਉਪਨਾਮ ਨਾਲ ਇਕਾਈ ਖੋਜੋ।"
+  },
+  "load_autodesc": {
+    "message": "ਸਵੈਚਲਿਤ ਵੇਰਵਾ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…"
+  },
+  "match_title": {
+    "message": "ਮਿਲਾਨ"
+  },
+  "create_new_entity": {
+    "message": "ਨਵੀਂ ਇਕਾਈ ਬਣਾਓ"
+  },
+  "new_entity": {
+    "message": "ਨਵੀਂ ਇਕਾਈ"
+  },
+  "disambiguation_title": {
+    "message": "ਅਸਪਸ਼ਟਤਾ ਨਿਵਾਰਕ"
+  },
+  "send_to_instance": {
+    "message": "$INSTANCE$ ਨੂੰ ਭੇਜੋ",
+    "placeholders": {
+      "instance": {
+        "content": "$1",
+        "example": "Wikidata"
+      }
+    }
+  },
+  "other_matches_title": {
+    "message": "ਹੋਰ ਮਿਲਾਨ"
+  },
+  "wb_set_alias": {
+    "message": "ਉਪਨਾਮ ਸੈੱਟ ਕਰੋ"
+  },
+  "ambiguous_url_title": {
+    "message": "ਕਈ ਮਿਲਾਨ ਮਿਲੇ"
+  },
+  "ambiguous_url_intro": {
+    "message": "ਇਹ URL ਕਈ ਵਿਕੀਬੇਸ ਇਕਾਈਆਂ ਨਾਲ ਮਿਲਿਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਲੋੜੀਂਦੀ ਇਕਾਈ ਚੁਣੋ।"
+  },
+  "unknown": {
+    "message": "ਅਣਜਾਣ"
+  },
+  "no_value": {
+    "message": "ਕੋਈ ਮੁੱਲ ਨਹੀਂ"
+  },
+  "media_info": {
+    "message": "ਮੀਡੀਆ ਜਾਣਕਾਰੀ"
+  },
+  "external_id": {
+    "message": "ਬਾਹਰੀ ਪਛਾਣਕਰਤਾ"
+  },
+  "external_ids": {
+    "message": "ਬਾਹਰੀ ਪਛਾਣਕਰਤਾ"
+  },
+  "quick_link": {
+    "message": "ਤੁਰੰਤ ਲਿੰਕ"
+  },
+  "quick_links": {
+    "message": "ਤੁਰੰਤ ਲਿੰਕ"
+  },
+  "link": {
+    "message": "ਲਿੰਕ"
+  },
+  "links": {
+    "message": "ਲਿੰਕ"
+  },
+  "reference": {
+    "message": "ਹਵਾਲਾ"
+  },
+  "references": {
+    "message": "ਹਵਾਲੇ"
+  },
+  "month_1": {
+    "message": "ਜਨਵਰੀ"
+  },
+  "month_2": {
+    "message": "ਫ਼ਰਵਰੀ"
+  },
+  "month_3": {
+    "message": "ਮਾਰਚ"
+  },
+  "month_4": {
+    "message": "ਅਪ੍ਰੈਲ"
+  },
+  "month_5": {
+    "message": "ਮਈ"
+  },
+  "month_6": {
+    "message": "ਜੂਨ"
+  },
+  "month_7": {
+    "message": "ਜੁਲਾਈ"
+  },
+  "month_8": {
+    "message": "ਅਗਸਤ"
+  },
+  "month_9": {
+    "message": "ਸਤੰਬਰ"
+  },
+  "month_10": {
+    "message": "ਅਕਤੂਬਰ"
+  },
+  "month_11": {
+    "message": "ਨਵੰਬਰ"
+  },
+  "month_12": {
+    "message": "ਦਸੰਬਰ"
+  },
+  "date_month": {
+    "message": "$MONTHNAME$ $YEAR$",
+    "placeholders": {
+      "monthname": {
+        "content": "$1",
+        "example": "February"
+      },
+      "monthnumber": {
+        "content": "$2",
+        "example": "2"
+      },
+      "year": {
+        "content": "$3",
+        "example": "2024"
+      }
+    }
+  },
+  "date_bce": {
+    "message": "$DATE$ ਈ.ਪੂ.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2032-12-34"
+      }
+    }
+  },
+  "date_year": {
+    "message": "$NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "2024"
+      }
+    }
+  },
+  "date_decade": {
+    "message": "$NUMBER$ ਦਾ ਦਹਾਕਾ",
+    "placeholders": {
+      "ordinal": {
+        "content": "$1",
+        "example": "202"
+      },
+      "number": {
+        "content": "$2",
+        "example": "2010"
+      }
+    }
+  },
+  "date_century": {
+    "message": "$ORDINAL$ਵੀਂ ਸਦੀ",
+    "placeholders": {
+      "ordinal": {
+        "content": "$1",
+        "example": "21"
+      },
+      "number": {
+        "content": "$2",
+        "example": "20"
+      }
+    }
+  },
+  "date_millenium": {
+    "message": "$ORDINAL$ਵਾਂ ਹਜ਼ਾਰ ਸਾਲ",
+    "placeholders": {
+      "ordinal": {
+        "content": "$1",
+        "example": "1"
+      },
+      "number": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "date_year_range": {
+    "message": "$year$ ±$DELTA$ ਸਾਲ",
+    "placeholders": {
+      "year": {
+        "content": "$1",
+        "example": "1967"
+      },
+      "lower": {
+        "content": "$2",
+        "example": "1966"
+      },
+      "upper": {
+        "content": "$3",
+        "example": "1969"
+      },
+      "delta": {
+        "content": "$4",
+        "example": "5.000"
+      }
+    }
+  },
+  "time_precision_day": {
+    "message": "ਦਿਨ ਤੱਕ ਸਟੀਕ"
+  },
+  "time_precision_month": {
+    "message": "ਮਹੀਨੇ ਤੱਕ ਸਟੀਕ"
+  },
+  "time_precision_year": {
+    "message": "ਸਾਲ ਤੱਕ ਸਟੀਕ"
+  },
+  "gloss_transitivity_format": {
+    "message": "$TRANS$/$INTRANS$: ",
+    "placeholders": {
+      "TRANS": {
+        "content": "$1",
+        "example": "transitive"
+      },
+      "INTRANS": {
+        "content": "$1",
+        "example": "transitive"
+      }
+    }
+  },
+  "gloss_derived_from_format": {
+    "message": " ⇐ $FOO$/$BAR$",
+    "placeholders": {
+      "FOO": {
+        "content": "$1",
+        "example": "foo"
+      },
+      "BAR": {
+        "content": "$1",
+        "example": "bar"
+      }
+    }
+  },
+  "forms": {
+    "message": "ਰੂਪ"
+  },
+  "additional_forms": {
+    "message": "ਹੋਰ ਰੂਪ"
+  },
+  "lemma": {
+    "message": "ਲੈਮਾ"
+  },
+  "edit_queue_job_claim_create": {
+    "message": "ਦਾਅਵਾ ਜੋੜੋ"
+  },
+  "edit_queue_job_qualifier_set": {
+    "message": "ਕੁਆਲੀਫਾਇਰ ਸੈੱਟ ਕਰੋ"
+  },
+  "edit_queue_job_reference_set": {
+    "message": "ਹਵਾਲਾ ਸੈੱਟ ਕਰੋ"
+  },
+  "edit_queue_job_sitelink_set": {
+    "message": "ਸਾਈਟ ਲਿੰਕ ਸੈੱਟ ਕਰੋ"
+  },
+  "edit_queue_job_labels_add": {
+    "message": "ਲੇਬਲ ਜੋੜੋ"
+  },
+  "edit_queue_job_lemma_set": {
+    "message": "ਲੈਮਾ ਸੈੱਟ ਕਰੋ"
+  },
+  "edit_queue_job_lemma_edit": {
+    "message": "ਲੈਮਾ ਸੋਧੋ"
+  },
+  "edit_queue_job_lemma_remove": {
+    "message": "ਲੈਮਾ ਹਟਾਓ"
+  },
+  "edit_queue_job_description_set": {
+    "message": "ਵੇਰਵਾ ਸੈੱਟ ਕਰੋ"
+  },
+  "edit_queue_job_entity_create": {
+    "message": "ਇਕਾਈ ਬਣਾਓ"
+  },
+  "edit_queue_job_resolver_add": {
+    "message": "URL ਮੇਲ ਜੋੜੋ"
+  },
+  "edit_queue_status_partial_failed": {
+    "message": "$TOTAL$ ਵਿੱਚੋਂ $DONE$ ਪੂਰੇ · $FAILED$ ਫੇਲ੍ਹ",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "failed": {
+        "content": "$3"
+      }
+    }
+  },
+  "edit_queue_status_all_complete": {
+    "message": "ਸਾਰੀਆਂ $TOTAL$ ਸੋਧਾਂ ਪੂਰੀਆਂ",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
+  },
+  "edit_queue_status_partial": {
+    "message": "$TOTAL$ ਵਿੱਚੋਂ $DONE$ ਪੂਰੇ",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "edit_queue_retry": {
+    "message": "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+  },
+  "edit_queue_retrying": {
+    "message": "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਹੋ ਰਹੀ ਹੈ…"
+  },
+  "edit_queue_clear": {
+    "message": "ਪੂਰੀਆਂ ਹਟਾਓ"
+  },
+  "edit_queue_empty_title": {
+    "message": "ਸੋਧ ਕਤਾਰ"
+  },
+  "edit_queue_empty_desc": {
+    "message": "ਕੋਈ ਸੋਧ ਜਾਰੀ ਨਹੀਂ।"
   }
 }

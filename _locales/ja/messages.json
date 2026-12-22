@@ -374,5 +374,313 @@
         "example": "universe"
       }
     }
+  },
+  "resolve_from": {
+    "message": "解決に使用するWikibase"
+  },
+  "all_wikibases": {
+    "message": "すべてのWikibase"
+  },
+  "add_claims": {
+    "message": "文を追加"
+  },
+  "add_claims_to": {
+    "message": "$SUBJECT$に文を追加",
+    "placeholders": {
+      "subject": {
+        "content": "$1",
+        "example": "wikidata:Q42"
+      }
+    }
+  },
+  "add_claims_to_many": {
+    "message": "複数のエンティティに文を追加"
+  },
+  "flip_claim_direction": {
+    "message": "文の向きを反転"
+  },
+  "search_ids": {
+    "message": "IDを検索"
+  },
+  "no_claims": {
+    "message": "まだ文がありません。"
+  },
+  "no_ids_for_following_type": {
+    "message": "次の種類には既知のIDプロパティがありません:"
+  },
+  "placeholder_example_date": {
+    "message": "例: `$DATE$`",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "+1855-00-00"
+      }
+    }
+  },
+  "amount": {
+    "message": "数量"
+  },
+  "unit": {
+    "message": "単位"
+  },
+  "placeholder_example_unit": {
+    "message": "例: 「$UNIT$」",
+    "placeholders": {
+      "unit": {
+        "content": "$1",
+        "example": "metre"
+      }
+    }
+  },
+  "searching_ids": {
+    "message": "想定されるIDを検索中…"
+  },
+  "no_language_selected": {
+    "message": "言語が選択されていません"
+  },
+  "preferred_languages": {
+    "message": "優先言語"
+  },
+  "other_languages": {
+    "message": "その他の言語"
+  },
+  "match_via_domain": {
+    "message": "ドメイン名を介して$INSTANCE$にマッチ",
+    "placeholders": {
+      "instance": {
+        "content": "$1",
+        "example": "Wikidata"
+      }
+    }
+  },
+  "resolver_hash_name": {
+    "message": "URLフラグメント"
+  },
+  "resolver_hash_desc": {
+    "message": "URLフラグメント内のエンティティIDにマッチします(例: https://example.com/#wikidata:Q42)。"
+  },
+  "resolver_sitelinks_name": {
+    "message": "サイトリンク"
+  },
+  "resolver_sitelinks_desc": {
+    "message": "サイトリンクを介してウィキを項目にマッチさせます。"
+  },
+  "resolving_taking_long": {
+    "message": "解決に予想以上の時間がかかっています。問題が発生している可能性があります。"
+  },
+  "resolver_url_name": {
+    "message": "URL"
+  },
+  "resolver_url_desc": {
+    "message": "ウェブサイト関連のURLプロパティとURLを照合します。"
+  },
+  "resolver_urlMatchPatternByDomain_name": {
+    "message": "ドメイン名別URLパターン"
+  },
+  "resolver_urlMatchPatternByDomain_desc": {
+    "message": "既知のドメイン名を持つURLパターンを使ってURLを解決します。"
+  },
+  "resolver_urlMatchPattern_name": {
+    "message": "URLパターン"
+  },
+  "resolver_urlMatchPattern_desc": {
+    "message": "ドメイン名が指定されていないURLパターンを使ってURLを解決します。"
+  },
+  "resolver_wikibase_name": {
+    "message": "Wikibase URL"
+  },
+  "resolver_wikibase_desc": {
+    "message": "Wikibaseの項目またはプロパティのURLに直接マッチします。"
+  },
+  "resolver_mediawikiCommonsFile_name": {
+    "message": "ウィキメディア・コモンズのファイル"
+  },
+  "resolver_mediawikiCommonsFile_desc": {
+    "message": "ウィキメディア・コモンズのファイルURLを構造化データのエンティティ(M-id)に解決します。"
+  },
+  "resolver_domain_name": {
+    "message": "ドメイン名"
+  },
+  "resolver_domain_desc": {
+    "message": "ウェブサイトのドメイン名を項目にマッチさせます。"
+  },
+  "resolver_error429_name": {
+    "message": "テスト: 常に429"
+  },
+  "resolver_error429_desc": {
+    "message": "このリゾルバーは常に429(レート制限)エラーで失敗します。テスト専用です。"
+  },
+  "resolver_error5xx_name": {
+    "message": "テスト: 常に5xx"
+  },
+  "resolver_error5xx_desc": {
+    "message": "このリゾルバーは常に500サーバーエラーで失敗します。テスト専用です。"
+  },
+  "resolving_results": {
+    "message": "見つかった結果"
+  },
+  "resolving_rate_limit": {
+    "message": "サーバーによりレート制限されました。再試行中…"
+  },
+  "resolving_error_prefix": {
+    "message": "エラー"
+  },
+  "resolving_ignore_button": {
+    "message": "今は無視"
+  },
+  "resolving_or": {
+    "message": "または"
+  },
+  "resolving_disable_permanently": {
+    "message": "完全に無効化"
+  },
+  "set_lemma": {
+    "message": "見出し語を設定"
+  },
+  "edit_lemmas": {
+    "message": "見出し語を編集"
+  },
+  "edit_lemma": {
+    "message": "見出し語を編集"
+  },
+  "resolving_content": {
+    "message": "コンテンツを解決中…"
+  },
+  "search_property_placeholder": {
+    "message": "ラベルまたは別名でプロパティを検索。"
+  },
+  "search_unit_placeholder": {
+    "message": "ラベルまたは別名で単位を検索。"
+  },
+  "quick_link": {
+    "message": "クイックリンク"
+  },
+  "quick_links": {
+    "message": "クイックリンク"
+  },
+  "time_precision_day": {
+    "message": "日単位の精度"
+  },
+  "time_precision_month": {
+    "message": "月単位の精度"
+  },
+  "time_precision_year": {
+    "message": "年単位の精度"
+  },
+  "gloss_transitivity_format": {
+    "message": "$TRANS$/$INTRANS$: ",
+    "placeholders": {
+      "TRANS": {
+        "content": "$1",
+        "example": "transitive"
+      },
+      "INTRANS": {
+        "content": "$1",
+        "example": "transitive"
+      }
+    }
+  },
+  "gloss_derived_from_format": {
+    "message": " ⇐ $FOO$/$BAR$",
+    "placeholders": {
+      "FOO": {
+        "content": "$1",
+        "example": "foo"
+      },
+      "BAR": {
+        "content": "$1",
+        "example": "bar"
+      }
+    }
+  },
+  "forms": {
+    "message": "語形"
+  },
+  "additional_forms": {
+    "message": "その他の語形"
+  },
+  "lemma": {
+    "message": "見出し語"
+  },
+  "edit_queue_job_claim_create": {
+    "message": "文を追加"
+  },
+  "edit_queue_job_qualifier_set": {
+    "message": "修飾子を設定"
+  },
+  "edit_queue_job_reference_set": {
+    "message": "出典を設定"
+  },
+  "edit_queue_job_sitelink_set": {
+    "message": "サイトリンクを設定"
+  },
+  "edit_queue_job_labels_add": {
+    "message": "ラベルを追加"
+  },
+  "edit_queue_job_lemma_set": {
+    "message": "見出し語を設定"
+  },
+  "edit_queue_job_lemma_edit": {
+    "message": "見出し語を編集"
+  },
+  "edit_queue_job_lemma_remove": {
+    "message": "見出し語を削除"
+  },
+  "edit_queue_job_description_set": {
+    "message": "説明を設定"
+  },
+  "edit_queue_job_entity_create": {
+    "message": "エンティティを作成"
+  },
+  "edit_queue_job_resolver_add": {
+    "message": "URLマッチを追加"
+  },
+  "edit_queue_status_partial_failed": {
+    "message": "$TOTAL$件中$DONE$件完了 · $FAILED$件失敗",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "failed": {
+        "content": "$3"
+      }
+    }
+  },
+  "edit_queue_status_all_complete": {
+    "message": "$TOTAL$件の編集がすべて完了しました",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
+  },
+  "edit_queue_status_partial": {
+    "message": "$TOTAL$件中$DONE$件完了",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "edit_queue_retry": {
+    "message": "再試行"
+  },
+  "edit_queue_retrying": {
+    "message": "再試行中…"
+  },
+  "edit_queue_clear": {
+    "message": "完了分を消去"
+  },
+  "edit_queue_empty_title": {
+    "message": "編集キュー"
+  },
+  "edit_queue_empty_desc": {
+    "message": "進行中の編集はありません。"
   }
 }

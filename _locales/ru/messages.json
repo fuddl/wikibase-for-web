@@ -506,5 +506,207 @@
         "example": "transitive"
       }
     }
+  },
+  "resolve_from": {
+    "message": "Искать в"
+  },
+  "all_wikibases": {
+    "message": "Все вики-базы"
+  },
+  "match_via_domain": {
+    "message": "Совпадение с $INSTANCE$ через доменное имя",
+    "placeholders": {
+      "instance": {
+        "content": "$1",
+        "example": "Wikidata"
+      }
+    }
+  },
+  "resolver_hash_name": {
+    "message": "Фрагмент URL"
+  },
+  "resolver_hash_desc": {
+    "message": "Находит идентификатор сущности во фрагменте URL (например, https://example.com/#wikidata:Q42)."
+  },
+  "resolver_sitelinks_name": {
+    "message": "Ссылки на сайты"
+  },
+  "resolver_sitelinks_desc": {
+    "message": "Сопоставляет вики с элементом через его ссылки на сайты."
+  },
+  "resolving_taking_long": {
+    "message": "Поиск занимает больше времени, чем ожидалось. Возможно, возникла проблема."
+  },
+  "resolver_url_name": {
+    "message": "URL"
+  },
+  "resolver_url_desc": {
+    "message": "Сравнивает URL со свойствами URL, относящимися к веб-сайтам."
+  },
+  "resolver_urlMatchPatternByDomain_name": {
+    "message": "Шаблоны URL по доменному имени"
+  },
+  "resolver_urlMatchPatternByDomain_desc": {
+    "message": "Распознаёт URL с помощью шаблонов URL с известным доменным именем."
+  },
+  "resolver_urlMatchPattern_name": {
+    "message": "Шаблоны URL"
+  },
+  "resolver_urlMatchPattern_desc": {
+    "message": "Распознаёт URL с помощью шаблонов URL без указанного доменного имени."
+  },
+  "resolver_wikibase_name": {
+    "message": "URL Викибазы"
+  },
+  "resolver_wikibase_desc": {
+    "message": "Напрямую распознаёт URL элемента или свойства Викибазы."
+  },
+  "resolver_mediawikiCommonsFile_name": {
+    "message": "Файл Викисклада"
+  },
+  "resolver_mediawikiCommonsFile_desc": {
+    "message": "Сопоставляет URL файлов Викисклада с их сущностью структурированных данных (M-id)."
+  },
+  "resolver_domain_name": {
+    "message": "Доменное имя"
+  },
+  "resolver_domain_desc": {
+    "message": "Сопоставляет доменное имя веб-сайта с элементом."
+  },
+  "resolver_error429_name": {
+    "message": "Тест: всегда 429"
+  },
+  "resolver_error429_desc": {
+    "message": "Этот обработчик всегда завершается ошибкой 429 (превышен лимит запросов). Только для тестирования."
+  },
+  "resolver_error5xx_name": {
+    "message": "Тест: всегда 5xx"
+  },
+  "resolver_error5xx_desc": {
+    "message": "Этот обработчик всегда завершается ошибкой сервера 500. Только для тестирования."
+  },
+  "resolving_results": {
+    "message": "Найденные результаты"
+  },
+  "resolving_rate_limit": {
+    "message": "Сервер ограничил запросы. Повторная попытка…"
+  },
+  "resolving_error_prefix": {
+    "message": "Ошибка"
+  },
+  "resolving_ignore_button": {
+    "message": "Пока игнорировать"
+  },
+  "resolving_or": {
+    "message": "или"
+  },
+  "resolving_disable_permanently": {
+    "message": "отключить навсегда"
+  },
+  "resolving_content": {
+    "message": "Поиск содержимого…"
+  },
+  "gloss_derived_from_format": {
+    "message": " ⇐ $FOO$/$BAR$",
+    "placeholders": {
+      "FOO": {
+        "content": "$1",
+        "example": "foo"
+      },
+      "BAR": {
+        "content": "$1",
+        "example": "bar"
+      }
+    }
+  },
+  "forms": {
+    "message": "Формы"
+  },
+  "additional_forms": {
+    "message": "Дополнительные формы"
+  },
+  "lemma": {
+    "message": "Лемма"
+  },
+  "edit_queue_job_claim_create": {
+    "message": "Добавить утверждение"
+  },
+  "edit_queue_job_qualifier_set": {
+    "message": "Установить квалификатор"
+  },
+  "edit_queue_job_reference_set": {
+    "message": "Установить источник"
+  },
+  "edit_queue_job_sitelink_set": {
+    "message": "Установить ссылку на сайт"
+  },
+  "edit_queue_job_labels_add": {
+    "message": "Добавить метку"
+  },
+  "edit_queue_job_lemma_set": {
+    "message": "Установить лемму"
+  },
+  "edit_queue_job_lemma_edit": {
+    "message": "Изменить лемму"
+  },
+  "edit_queue_job_lemma_remove": {
+    "message": "Удалить лемму"
+  },
+  "edit_queue_job_description_set": {
+    "message": "Установить описание"
+  },
+  "edit_queue_job_entity_create": {
+    "message": "Создать сущность"
+  },
+  "edit_queue_job_resolver_add": {
+    "message": "Добавить сопоставление URL"
+  },
+  "edit_queue_status_partial_failed": {
+    "message": "Выполнено $DONE$ из $TOTAL$ · ошибок: $FAILED$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "failed": {
+        "content": "$3"
+      }
+    }
+  },
+  "edit_queue_status_all_complete": {
+    "message": "Все правки ($TOTAL$) выполнены",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
+  },
+  "edit_queue_status_partial": {
+    "message": "Выполнено $DONE$ из $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "edit_queue_retry": {
+    "message": "Повторить"
+  },
+  "edit_queue_retrying": {
+    "message": "Повторная попытка…"
+  },
+  "edit_queue_clear": {
+    "message": "Очистить выполненные"
+  },
+  "edit_queue_empty_title": {
+    "message": "Очередь правок"
+  },
+  "edit_queue_empty_desc": {
+    "message": "Нет выполняемых правок."
   }
 }

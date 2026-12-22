@@ -505,5 +505,207 @@
          "example": "transitive"
        }
      }
+   },
+   "resolve_from": {
+      "message": "Résoudre depuis"
+   },
+   "all_wikibases": {
+      "message": "Toutes les wikibases"
+   },
+   "match_via_domain": {
+      "message": "Associer à $INSTANCE$ via le nom de domaine",
+      "placeholders": {
+         "instance": {
+            "content": "$1",
+            "example": "Wikidata"
+         }
+      }
+   },
+   "resolver_hash_name": {
+      "message": "Fragment d'URL"
+   },
+   "resolver_hash_desc": {
+      "message": "Trouve un identifiant d'entité dans le fragment de l'URL (p. ex. https://example.com/#wikidata:Q42)."
+   },
+   "resolver_sitelinks_name": {
+      "message": "Liens de site"
+   },
+   "resolver_sitelinks_desc": {
+      "message": "Associe un wiki à un élément via ses liens de site."
+   },
+   "resolving_taking_long": {
+      "message": "La résolution prend plus de temps que prévu. Il y a peut-être un problème."
+   },
+   "resolver_url_name": {
+      "message": "URL"
+   },
+   "resolver_url_desc": {
+      "message": "Compare l'URL aux propriétés d'URL liées aux sites web."
+   },
+   "resolver_urlMatchPatternByDomain_name": {
+      "message": "Modèles d'URL par nom de domaine"
+   },
+   "resolver_urlMatchPatternByDomain_desc": {
+      "message": "Résout les URL à l'aide de modèles d'URL dont le nom de domaine est connu."
+   },
+   "resolver_urlMatchPattern_name": {
+      "message": "Modèles d'URL"
+   },
+   "resolver_urlMatchPattern_desc": {
+      "message": "Résout les URL à l'aide de modèles d'URL sans nom de domaine précis."
+   },
+   "resolver_wikibase_name": {
+      "message": "URL Wikibase"
+   },
+   "resolver_wikibase_desc": {
+      "message": "Reconnaît directement l'URL d'un élément ou d'une propriété Wikibase."
+   },
+   "resolver_mediawikiCommonsFile_name": {
+      "message": "Fichier Wikimedia Commons"
+   },
+   "resolver_mediawikiCommonsFile_desc": {
+      "message": "Résout les URL de fichiers Wikimedia Commons vers leur entité de données structurées (M-id)."
+   },
+   "resolver_domain_name": {
+      "message": "Nom de domaine"
+   },
+   "resolver_domain_desc": {
+      "message": "Associe le nom de domaine du site web à un élément."
+   },
+   "resolver_error429_name": {
+      "message": "Test : toujours 429"
+   },
+   "resolver_error429_desc": {
+      "message": "Ce résolveur échoue toujours avec une erreur 429 (limite de requêtes). Uniquement à des fins de test."
+   },
+   "resolver_error5xx_name": {
+      "message": "Test : toujours 5xx"
+   },
+   "resolver_error5xx_desc": {
+      "message": "Ce résolveur échoue toujours avec une erreur serveur 500. Uniquement à des fins de test."
+   },
+   "resolving_results": {
+      "message": "Résultats trouvés"
+   },
+   "resolving_rate_limit": {
+      "message": "Limité par le serveur. Nouvelle tentative…"
+   },
+   "resolving_error_prefix": {
+      "message": "Erreur"
+   },
+   "resolving_ignore_button": {
+      "message": "Ignorer pour l'instant"
+   },
+   "resolving_or": {
+      "message": "ou"
+   },
+   "resolving_disable_permanently": {
+      "message": "désactiver définitivement"
+   },
+   "resolving_content": {
+      "message": "Résolution du contenu…"
+   },
+   "gloss_derived_from_format": {
+      "message": " ⇐ $FOO$/$BAR$",
+      "placeholders": {
+         "FOO": {
+            "content": "$1",
+            "example": "foo"
+         },
+         "BAR": {
+            "content": "$1",
+            "example": "bar"
+         }
+      }
+   },
+   "forms": {
+      "message": "Formes"
+   },
+   "additional_forms": {
+      "message": "Formes supplémentaires"
+   },
+   "lemma": {
+      "message": "Lemme"
+   },
+   "edit_queue_job_claim_create": {
+      "message": "Ajouter une déclaration"
+   },
+   "edit_queue_job_qualifier_set": {
+      "message": "Définir le qualificatif"
+   },
+   "edit_queue_job_reference_set": {
+      "message": "Définir la référence"
+   },
+   "edit_queue_job_sitelink_set": {
+      "message": "Définir le lien de site"
+   },
+   "edit_queue_job_labels_add": {
+      "message": "Ajouter un libellé"
+   },
+   "edit_queue_job_lemma_set": {
+      "message": "Définir le lemme"
+   },
+   "edit_queue_job_lemma_edit": {
+      "message": "Modifier le lemme"
+   },
+   "edit_queue_job_lemma_remove": {
+      "message": "Supprimer le lemme"
+   },
+   "edit_queue_job_description_set": {
+      "message": "Définir la description"
+   },
+   "edit_queue_job_entity_create": {
+      "message": "Créer l'entité"
+   },
+   "edit_queue_job_resolver_add": {
+      "message": "Ajouter une correspondance d'URL"
+   },
+   "edit_queue_status_partial_failed": {
+      "message": "$DONE$ sur $TOTAL$ terminées · $FAILED$ en échec",
+      "placeholders": {
+         "done": {
+            "content": "$1"
+         },
+         "total": {
+            "content": "$2"
+         },
+         "failed": {
+            "content": "$3"
+         }
+      }
+   },
+   "edit_queue_status_all_complete": {
+      "message": "Les $TOTAL$ modifications sont terminées",
+      "placeholders": {
+         "total": {
+            "content": "$1"
+         }
+      }
+   },
+   "edit_queue_status_partial": {
+      "message": "$DONE$ sur $TOTAL$ terminées",
+      "placeholders": {
+         "done": {
+            "content": "$1"
+         },
+         "total": {
+            "content": "$2"
+         }
+      }
+   },
+   "edit_queue_retry": {
+      "message": "Réessayer"
+   },
+   "edit_queue_retrying": {
+      "message": "Nouvelle tentative…"
+   },
+   "edit_queue_clear": {
+      "message": "Effacer les terminées"
+   },
+   "edit_queue_empty_title": {
+      "message": "File de modifications"
+   },
+   "edit_queue_empty_desc": {
+      "message": "Aucune modification en cours."
    }
- }
+}

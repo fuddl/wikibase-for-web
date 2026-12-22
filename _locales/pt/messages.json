@@ -320,5 +320,366 @@
         "example": "5.000"
       }
     }
+  },
+  "resolve_from": {
+    "message": "Resolver a partir de"
+  },
+  "all_wikibases": {
+    "message": "Todas as wikibases"
+  },
+  "add_claims": {
+    "message": "Adicionar declarações"
+  },
+  "add_claims_to": {
+    "message": "Adicionar declarações a $SUBJECT$.",
+    "placeholders": {
+      "subject": {
+        "content": "$1",
+        "example": "wikidata:Q42"
+      }
+    }
+  },
+  "add_claims_to_many": {
+    "message": "Adicionar declarações a várias entidades"
+  },
+  "flip_claim_direction": {
+    "message": "Inverter a direção da declaração"
+  },
+  "search_ids": {
+    "message": "Pesquisar identificadores"
+  },
+  "no_claims": {
+    "message": "Ainda não há declarações."
+  },
+  "placeholder_example_text": {
+    "message": "Ex.: ‘$EXAMPLE$’",
+    "placeholders": {
+      "example": {
+        "content": "$1",
+        "example": "On the Origin of Species by Means of Natural Selection"
+      }
+    }
+  },
+  "placeholder_example_amount": {
+    "message": "Ex.: ‘$AMOUNT$’",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "15000"
+      }
+    }
+  },
+  "no_ids_for_following_type": {
+    "message": "Não há propriedades de identificador conhecidas para os seguintes tipos:"
+  },
+  "placeholder_example_date": {
+    "message": "Ex.: `$DATE$`",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "+1855-00-00"
+      }
+    }
+  },
+  "amount": {
+    "message": "Quantidade"
+  },
+  "unit": {
+    "message": "Unidade"
+  },
+  "placeholder_example_unit": {
+    "message": "Ex.: ‘$UNIT$’",
+    "placeholders": {
+      "unit": {
+        "content": "$1",
+        "example": "metre"
+      }
+    }
+  },
+  "searching_ids": {
+    "message": "A pesquisar identificadores esperados…"
+  },
+  "no_language_selected": {
+    "message": "Nenhum idioma selecionado"
+  },
+  "preferred_languages": {
+    "message": "Idiomas preferidos"
+  },
+  "other_languages": {
+    "message": "Outros idiomas"
+  },
+  "match_via_domain": {
+    "message": "Vincular a $INSTANCE$ via nome de domínio",
+    "placeholders": {
+      "instance": {
+        "content": "$1",
+        "example": "Wikidata"
+      }
+    }
+  },
+  "resolver_hash_name": {
+    "message": "Fragmento de URL"
+  },
+  "resolver_hash_desc": {
+    "message": "Encontra um ID de entidade no fragmento da URL (ex.: https://example.com/#wikidata:Q42)."
+  },
+  "resolver_sitelinks_name": {
+    "message": "Links de sítio"
+  },
+  "resolver_sitelinks_desc": {
+    "message": "Associa uma wiki a um item através dos seus links de sítio."
+  },
+  "resolving_taking_long": {
+    "message": "A resolução está a demorar mais do que o esperado. Pode haver um problema."
+  },
+  "resolver_url_name": {
+    "message": "URL"
+  },
+  "resolver_url_desc": {
+    "message": "Compara a URL com propriedades de URL relacionadas a sítios web."
+  },
+  "resolver_urlMatchPatternByDomain_name": {
+    "message": "Padrões de URL por nome de domínio"
+  },
+  "resolver_urlMatchPatternByDomain_desc": {
+    "message": "Resolve URLs usando padrões de URL com um nome de domínio conhecido."
+  },
+  "resolver_urlMatchPattern_name": {
+    "message": "Padrões de URL"
+  },
+  "resolver_urlMatchPattern_desc": {
+    "message": "Resolve URLs usando padrões de URL sem um nome de domínio específico."
+  },
+  "resolver_wikibase_name": {
+    "message": "URL do Wikibase"
+  },
+  "resolver_wikibase_desc": {
+    "message": "Reconhece diretamente a URL de um item ou propriedade do Wikibase."
+  },
+  "resolver_mediawikiCommonsFile_name": {
+    "message": "Ficheiro do Wikimedia Commons"
+  },
+  "resolver_mediawikiCommonsFile_desc": {
+    "message": "Resolve URLs de ficheiros do Wikimedia Commons para a sua entidade de dados estruturados (M-id)."
+  },
+  "resolver_domain_name": {
+    "message": "Nome de domínio"
+  },
+  "resolver_domain_desc": {
+    "message": "Associa o nome de domínio do sítio web a um item."
+  },
+  "resolver_error429_name": {
+    "message": "Teste: sempre 429"
+  },
+  "resolver_error429_desc": {
+    "message": "Este resolvedor falha sempre com um erro 429 (limite de pedidos). Apenas para testes."
+  },
+  "resolver_error5xx_name": {
+    "message": "Teste: sempre 5xx"
+  },
+  "resolver_error5xx_desc": {
+    "message": "Este resolvedor falha sempre com um erro de servidor 500. Apenas para testes."
+  },
+  "resolving_results": {
+    "message": "Resultados encontrados"
+  },
+  "resolving_rate_limit": {
+    "message": "Limitado pelo servidor. A tentar novamente…"
+  },
+  "resolving_error_prefix": {
+    "message": "Erro"
+  },
+  "resolving_ignore_button": {
+    "message": "Ignorar por agora"
+  },
+  "resolving_or": {
+    "message": "ou"
+  },
+  "resolving_disable_permanently": {
+    "message": "desativar permanentemente"
+  },
+  "set_lemma": {
+    "message": "Definir lema"
+  },
+  "edit_lemmas": {
+    "message": "Editar lemas"
+  },
+  "edit_lemma": {
+    "message": "Editar lema"
+  },
+  "resolving_content": {
+    "message": "A resolver conteúdo…"
+  },
+  "search_property_placeholder": {
+    "message": "Pesquisar propriedades por rótulo ou nome alternativo."
+  },
+  "search_unit_placeholder": {
+    "message": "Pesquisar unidades por rótulo ou nome alternativo."
+  },
+  "quick_link": {
+    "message": "Link rápido"
+  },
+  "quick_links": {
+    "message": "Links rápidos"
+  },
+  "time_precision_day": {
+    "message": "Preciso ao dia"
+  },
+  "time_precision_month": {
+    "message": "Preciso ao mês"
+  },
+  "time_precision_year": {
+    "message": "Preciso ao ano"
+  },
+  "gloss_style_format": {
+    "message": "[$STYLE$, $USE$] ",
+    "placeholders": {
+      "STYLE": {
+        "content": "$1",
+        "example": "slang"
+      },
+      "USE": {
+        "content": "$2",
+        "example": "astronomy"
+      }
+    }
+  },
+  "gloss_gender_format": {
+    "message": " ($SEX$, $GENDER$)",
+    "placeholders": {
+      "SEX": {
+        "content": "$1",
+        "example": "female"
+      },
+      "GENDER": {
+        "content": "$2",
+        "example": "male"
+      }
+    }
+  },
+  "gloss_item_format": {
+    "message": "→ $ITEMLINK$",
+    "placeholders": {
+      "ITEMLINK": {
+        "content": "$1",
+        "example": "universe"
+      }
+    }
+  },
+  "gloss_transitivity_format": {
+    "message": "$TRANS$/$INTRANS$: ",
+    "placeholders": {
+      "TRANS": {
+        "content": "$1",
+        "example": "transitive"
+      },
+      "INTRANS": {
+        "content": "$1",
+        "example": "transitive"
+      }
+    }
+  },
+  "gloss_derived_from_format": {
+    "message": " ⇐ $FOO$/$BAR$",
+    "placeholders": {
+      "FOO": {
+        "content": "$1",
+        "example": "foo"
+      },
+      "BAR": {
+        "content": "$1",
+        "example": "bar"
+      }
+    }
+  },
+  "forms": {
+    "message": "Formas"
+  },
+  "additional_forms": {
+    "message": "Formas adicionais"
+  },
+  "lemma": {
+    "message": "Lema"
+  },
+  "edit_queue_job_claim_create": {
+    "message": "Adicionar declaração"
+  },
+  "edit_queue_job_qualifier_set": {
+    "message": "Definir qualificador"
+  },
+  "edit_queue_job_reference_set": {
+    "message": "Definir referência"
+  },
+  "edit_queue_job_sitelink_set": {
+    "message": "Definir link de sítio"
+  },
+  "edit_queue_job_labels_add": {
+    "message": "Adicionar rótulo"
+  },
+  "edit_queue_job_lemma_set": {
+    "message": "Definir lema"
+  },
+  "edit_queue_job_lemma_edit": {
+    "message": "Editar lema"
+  },
+  "edit_queue_job_lemma_remove": {
+    "message": "Remover lema"
+  },
+  "edit_queue_job_description_set": {
+    "message": "Definir descrição"
+  },
+  "edit_queue_job_entity_create": {
+    "message": "Criar entidade"
+  },
+  "edit_queue_job_resolver_add": {
+    "message": "Adicionar correspondência de URL"
+  },
+  "edit_queue_status_partial_failed": {
+    "message": "$DONE$ de $TOTAL$ concluídas · $FAILED$ falharam",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "failed": {
+        "content": "$3"
+      }
+    }
+  },
+  "edit_queue_status_all_complete": {
+    "message": "Todas as $TOTAL$ edições concluídas",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
+  },
+  "edit_queue_status_partial": {
+    "message": "$DONE$ de $TOTAL$ concluídas",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "edit_queue_retry": {
+    "message": "Tentar novamente"
+  },
+  "edit_queue_retrying": {
+    "message": "A tentar novamente…"
+  },
+  "edit_queue_clear": {
+    "message": "Limpar concluídas"
+  },
+  "edit_queue_empty_title": {
+    "message": "Fila de edições"
+  },
+  "edit_queue_empty_desc": {
+    "message": "Nenhuma edição em curso."
   }
 }

@@ -527,5 +527,188 @@
     "additional_forms": {
         "message": "Formas adicionales",
         "description": "Title of a section that lists lexicographical forms not listed previously"
+    },
+    "resolve_from": {
+        "message": "Resolver desde"
+    },
+    "all_wikibases": {
+        "message": "Todas las wikibases"
+    },
+    "match_via_domain": {
+        "message": "Conectar con $INSTANCE$ mediante nombre de dominio",
+        "placeholders": {
+            "instance": {
+                "content": "$1",
+                "example": "Wikidata"
+            }
+        }
+    },
+    "resolver_hash_name": {
+        "message": "Fragmento de URL"
+    },
+    "resolver_hash_desc": {
+        "message": "Encuentra un ID de entidad en el fragmento de la URL (p. ej. https://example.com/#wikidata:Q42)."
+    },
+    "resolver_sitelinks_name": {
+        "message": "Enlaces de sitio"
+    },
+    "resolver_sitelinks_desc": {
+        "message": "Asocia un wiki a un elemento mediante sus enlaces de sitio."
+    },
+    "resolving_taking_long": {
+        "message": "La resolución está tardando más de lo esperado. Puede que haya un problema."
+    },
+    "resolver_url_name": {
+        "message": "URL"
+    },
+    "resolver_url_desc": {
+        "message": "Compara la URL con propiedades de URL relacionadas con sitios web."
+    },
+    "resolver_urlMatchPatternByDomain_name": {
+        "message": "Patrones de URL por nombre de dominio"
+    },
+    "resolver_urlMatchPatternByDomain_desc": {
+        "message": "Resuelve URLs mediante patrones de URL con un nombre de dominio conocido."
+    },
+    "resolver_urlMatchPattern_name": {
+        "message": "Patrones de URL"
+    },
+    "resolver_urlMatchPattern_desc": {
+        "message": "Resuelve URLs mediante patrones de URL sin un nombre de dominio específico."
+    },
+    "resolver_wikibase_name": {
+        "message": "URL de Wikibase"
+    },
+    "resolver_wikibase_desc": {
+        "message": "Reconoce directamente la URL de un elemento o propiedad de Wikibase."
+    },
+    "resolver_mediawikiCommonsFile_name": {
+        "message": "Archivo de Wikimedia Commons"
+    },
+    "resolver_mediawikiCommonsFile_desc": {
+        "message": "Resuelve URLs de archivos de Wikimedia Commons a su entidad de datos estructurados (M-id)."
+    },
+    "resolver_domain_name": {
+        "message": "Nombre de dominio"
+    },
+    "resolver_domain_desc": {
+        "message": "Asocia el nombre de dominio del sitio web a un elemento."
+    },
+    "resolver_error429_name": {
+        "message": "Prueba: siempre 429"
+    },
+    "resolver_error429_desc": {
+        "message": "Este resolutor siempre falla con un error 429 (límite de peticiones). Solo para pruebas."
+    },
+    "resolver_error5xx_name": {
+        "message": "Prueba: siempre 5xx"
+    },
+    "resolver_error5xx_desc": {
+        "message": "Este resolutor siempre falla con un error de servidor 500. Solo para pruebas."
+    },
+    "resolving_results": {
+        "message": "Resultados encontrados"
+    },
+    "resolving_rate_limit": {
+        "message": "Limitado por el servidor. Reintentando…"
+    },
+    "resolving_error_prefix": {
+        "message": "Error"
+    },
+    "resolving_ignore_button": {
+        "message": "Ignorar por ahora"
+    },
+    "resolving_or": {
+        "message": "o"
+    },
+    "resolving_disable_permanently": {
+        "message": "desactivar permanentemente"
+    },
+    "resolving_content": {
+        "message": "Resolviendo contenido…"
+    },
+    "lemma": {
+        "message": "Lema"
+    },
+    "edit_queue_job_claim_create": {
+        "message": "Añadir declaración"
+    },
+    "edit_queue_job_qualifier_set": {
+        "message": "Definir calificador"
+    },
+    "edit_queue_job_reference_set": {
+        "message": "Definir referencia"
+    },
+    "edit_queue_job_sitelink_set": {
+        "message": "Definir enlace de sitio"
+    },
+    "edit_queue_job_labels_add": {
+        "message": "Añadir etiqueta"
+    },
+    "edit_queue_job_lemma_set": {
+        "message": "Definir lema"
+    },
+    "edit_queue_job_lemma_edit": {
+        "message": "Editar lema"
+    },
+    "edit_queue_job_lemma_remove": {
+        "message": "Eliminar lema"
+    },
+    "edit_queue_job_description_set": {
+        "message": "Definir descripción"
+    },
+    "edit_queue_job_entity_create": {
+        "message": "Crear entidad"
+    },
+    "edit_queue_job_resolver_add": {
+        "message": "Añadir coincidencia de URL"
+    },
+    "edit_queue_status_partial_failed": {
+        "message": "$DONE$ de $TOTAL$ hechas · $FAILED$ fallidas",
+        "placeholders": {
+            "done": {
+                "content": "$1"
+            },
+            "total": {
+                "content": "$2"
+            },
+            "failed": {
+                "content": "$3"
+            }
+        }
+    },
+    "edit_queue_status_all_complete": {
+        "message": "Las $TOTAL$ ediciones están completas",
+        "placeholders": {
+            "total": {
+                "content": "$1"
+            }
+        }
+    },
+    "edit_queue_status_partial": {
+        "message": "$DONE$ de $TOTAL$ hechas",
+        "placeholders": {
+            "done": {
+                "content": "$1"
+            },
+            "total": {
+                "content": "$2"
+            }
+        }
+    },
+    "edit_queue_retry": {
+        "message": "Reintentar"
+    },
+    "edit_queue_retrying": {
+        "message": "Reintentando…"
+    },
+    "edit_queue_clear": {
+        "message": "Borrar completadas"
+    },
+    "edit_queue_empty_title": {
+        "message": "Cola de ediciones"
+    },
+    "edit_queue_empty_desc": {
+        "message": "No hay ediciones en curso."
     }
 }
