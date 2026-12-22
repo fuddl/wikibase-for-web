@@ -55,6 +55,23 @@ const queries = {
 	urlProperties,
 };
 
+// The PREFIX declarations for a wikibase's queries. A Wikibase manifest
+// names its entity namespace with the empty prefix; queries call it wd:,
+// which query services of other Wikibases predeclare as Wikidata's.
+function sparqlPrefixes(instance) {
+	const namespaces = instance?.rdf_namespaces ?? {};
+	const prefixes = {};
+	for (const [prefix, iri] of Object.entries(namespaces)) {
+		if (prefix && iri) {
+			prefixes[prefix] = iri;
+		}
+	}
+	if (namespaces[''] && !('wd' in prefixes)) {
+		prefixes.wd = namespaces[''];
+	}
+	return prefixes;
+}
+
 // Concatenates SPARQL JSON results from several endpoints into one.
 function mergeSparqlResults(results) {
 	if (results.length === 1) {
@@ -78,12 +95,7 @@ class WikiBaseQueryManager {
 
 
 	queryCached(instance, queryObject, params) {
-		if (
-			queryObject?.requiredProps &&
-			!this.checkRequiredProps(instance, queryObject.requiredProps) &&
-			queryObject?.requiredItems &&
-			!this.checkRequiredItems(instance, queryObject.requiredItems)
-		) {
+		if (!this.meetsRequirements(instance, queryObject)) {
 			return [];
 		}
 
@@ -103,12 +115,7 @@ class WikiBaseQueryManager {
 	}
 
 	async query(instance, queryObject, params, signal) {
-		if (
-			queryObject?.requiredProps &&
-			!this.checkRequiredProps(instance, queryObject.requiredProps) &&
-			queryObject?.requiredItems &&
-			!this.checkRequiredItems(instance, queryObject.requiredItems)
-		) {
+		if (!this.meetsRequirements(instance, queryObject)) {
 			return [];
 		}
 
@@ -124,13 +131,9 @@ class WikiBaseQueryManager {
 			return [];
 		}
 
-		const prefixes = [];
-		if (instance?.rdf_namespaces) {
-			for (const [rdfKey, iri] of Object.entries(instance.rdf_namespaces)) {
-				if (!rdfKey || !iri) continue;
-				prefixes.push(`PREFIX ${rdfKey}: <${iri}>`);
-			}
-		}
+		const prefixes = Object.entries(sparqlPrefixes(instance)).map(
+			([prefix, iri]) => `PREFIX ${prefix}: <${iri}>`,
+		);
 
 		// Run on every scope the query targets (see scopes.mjs), then hand
 		// the merged bindings to postProcess.
@@ -140,13 +143,20 @@ class WikiBaseQueryManager {
 				this.runOnScope(instance, queryObject, params, scope, prefixes, signal),
 			),
 		);
-		const answered = settled.filter(r => r.status === 'fulfilled').map(r => r.value);
+		const answered = settled
+			.filter(r => r.status === 'fulfilled' && r.value)
+			.map(r => r.value);
 		const failed = settled.filter(r => r.status === 'rejected').map(r => r.reason);
 		if (signal?.aborted) {
 			throw signal.reason ?? failed[0];
 		}
 		if (answered.length === 0) {
-			throw failed[0];
+			if (failed.length > 0) {
+				throw failed[0];
+			}
+			// no endpoint has the features this query requires
+			this.cache[queryCacheTag] = [];
+			return [];
 		}
 		for (const error of failed) {
 			console.warn(`Query ${queryObject.id}: a scope failed, using partial results`, error);
@@ -165,11 +175,20 @@ class WikiBaseQueryManager {
 		return processedResult;
 	}
 
-	// Tries the endpoints of one scope in order until one answers.
+	// Tries the endpoints of one scope in order until one answers, skipping
+	// those detected to lack a feature the query requires. Resolves to null
+	// when no endpoint of the scope can run the query.
 	async runOnScope(instance, queryObject, params, scope, prefixes, signal) {
 		let lastError;
+		const required = queryObject?.requiredFeatures ?? [];
 		for (const endpoint of this.endpointsFor(instance, queryObject, scope)) {
-			const engine = getEngine(endpoint.engine);
+			const engine = await getEngine(endpoint.url, instance);
+			if (!engine.hasAll(required)) {
+				continue;
+			}
+			if (signal?.aborted) {
+				throw signal.reason;
+			}
 			const query = `${prefixes.join('\n')}\n${queryObject.query({ params, instance, engine, scope })}`;
 			const queryUrl = `${endpoint.url}?format=json&query=${encodeURIComponent(query)}`;
 			try {
@@ -186,7 +205,10 @@ class WikiBaseQueryManager {
 				);
 			}
 		}
-		throw lastError;
+		if (lastError) {
+			throw lastError;
+		}
+		return null;
 	}
 
 	// Scopes this query runs on, among those the instance has endpoints for.
@@ -204,13 +226,21 @@ class WikiBaseQueryManager {
 		);
 	}
 
-	// Endpoints of a scope that can run this query, in order of preference:
-	// those whose engine has every feature the query requires.
+	// Endpoints of a scope, in order of preference. Whether they support
+	// the query's required features is only known once detected (see
+	// runOnScope), so this stays synchronous for queryCached.
 	endpointsFor(instance, queryObject, scope = defaultScope(instance)) {
 		return (instance?.sparqlEndpoints ?? []).filter(
-			endpoint =>
-				endpoint.scope === scope &&
-				getEngine(endpoint.engine).hasAll(queryObject?.requiredFeatures),
+			endpoint => endpoint.scope === scope,
+		);
+	}
+
+	// A query runs only where every property and item it requires is known;
+	// otherwise it would ask for e.g. ps:undefined and could find nothing.
+	meetsRequirements(instance, queryObject) {
+		return (
+			this.checkRequiredProps(instance, queryObject?.requiredProps ?? []) &&
+			this.checkRequiredItems(instance, queryObject?.requiredItems ?? [])
 		);
 	}
 

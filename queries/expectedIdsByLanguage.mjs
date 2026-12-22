@@ -1,11 +1,12 @@
 export const expectedIdsByLanguage = {
 	id: 'expected-ids-by-language',
 	requiredProps: [
-		'lexemeRequiresLanguageConstraint',
 		'propertyConstraint',
+		'itemOfPropertyConstraint',
 		'searchFormatterURL',
+		'url',
 	],
-	requiredItems: ['singleValueConstraint', 'itemRequiresStatementConstraint'],
+	requiredItems: ['lexemeRequiresLanguageConstraint'],
 	query: ({ instance, params }) => {
 		return `
 			SELECT DISTINCT ?prop ?search ?url WHERE {

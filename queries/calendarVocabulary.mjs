@@ -2,7 +2,7 @@ export const calendarVocabulary = {
   id: 'calendar-vocab',
   requiredProps: [
     'instanceOf',
-    'calendarMonth',
+    'partOf',
     'seriesOrdinal',
     'iso6391Code',
     'itemForThisSense',

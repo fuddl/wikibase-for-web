@@ -3,7 +3,6 @@ import { useEffect, useState } from '../importmap/preact/hooks/src/index.js';
 import htm from '../importmap/htm/src/index.mjs';
 import defaultWikibases from '../wikibases.mjs';
 import { fetchWithUserAgent } from '../modules/fetch.mjs';
-import { engines, guessEngine } from '../queries/engines.mjs';
 
 const html = htm.bind(h);
 
@@ -28,7 +27,6 @@ function Instances() {
 		icon: '',
 		instance: '',
 		sparqlEndpoint: '',
-		sparqlEngine: guessEngine(''),
 		wgScriptPath: '/w',
 	});
 
@@ -141,7 +139,6 @@ function Instances() {
 					setNewInstance(prev => ({
 						...prev,
 						sparqlEndpoint: sparqlEndpoint,
-						sparqlEngine: guessEngine(sparqlEndpoint),
 					}));
 				}
 
@@ -171,13 +168,13 @@ function Instances() {
 		if (newInstance.instance) {
 			const cleanedInstance = newInstance.instance.replace(/\/+$/, '');
 			const newId = newInstance.name.toLowerCase().replace(/\s+/g, '-');
-			const { sparqlEndpoint, sparqlEngine, ...instanceData } = newInstance;
+			const { sparqlEndpoint, ...instanceData } = newInstance;
 			const updatedCustomWikibases = {
 				...customWikibases,
 				[newId]: {
 					...instanceData,
 					sparqlEndpoints: sparqlEndpoint
-						? [{ url: sparqlEndpoint, engine: sparqlEngine }]
+						? [{ url: sparqlEndpoint }]
 						: [],
 					instance: cleanedInstance,
 					resolve: true,
@@ -201,7 +198,6 @@ function Instances() {
 				icon: '',
 				instance: '',
 				sparqlEndpoint: '',
-				sparqlEngine: guessEngine(''),
 				wgScriptPath: '/w',
 			});
 			setShowForm(false);
@@ -281,20 +277,6 @@ function Instances() {
 								value=${newInstance.sparqlEndpoint}
 								onInput=${e =>
 									handleInputChange('sparqlEndpoint', e.target.value)} />
-						</label>
-					</p>
-					<p>
-						<label>
-							SPARQL Engine:<br />
-							<select
-								value=${newInstance.sparqlEngine}
-								onChange=${e =>
-									handleInputChange('sparqlEngine', e.target.value)}>
-								${Object.values(engines).map(
-									engine =>
-										html`<option value=${engine.id}>${engine.name}</option>`,
-								)}
-							</select>
 						</label>
 					</p>
 					<p>

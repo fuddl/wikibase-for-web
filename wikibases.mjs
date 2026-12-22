@@ -47,19 +47,19 @@ const wikibases = {
 			},
 		},
 		// In order of preference; the next endpoint of the same scope is
-		// tried when one fails. Blazegraph (v1) is served until June 2027.
+		// tried when one fails. What engine each runs and which features it
+		// supports is detected (queries/engines.mjs). Blazegraph (v1) is
+		// served until June 2027.
 		// https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/WDQS_backend_update
 		sparqlEndpoints: [
-			{ url: 'https://query-next.wikidata.org/sparql', engine: 'qlever' },
-			{ url: 'https://query.wikidata.org/sparql', engine: 'blazegraph' },
+			{ url: 'https://query-next.wikidata.org/sparql' },
+			{ url: 'https://query.wikidata.org/sparql' },
 			{
 				url: 'https://query-scholarly-next.wikidata.org/sparql',
-				engine: 'qlever',
 				scope: 'scholarly',
 			},
 			{
 				url: 'https://query-scholarly.wikidata.org/sparql',
-				engine: 'blazegraph',
 				scope: 'scholarly',
 			},
 		],
@@ -348,7 +348,6 @@ const wikibases = {
 		sparqlEndpoints: [
 			{
 				url: 'https://commons-query.wikimedia.org/sparql',
-				engine: 'blazegraph',
 			},
 		],
 		entitySources: {
@@ -376,30 +375,23 @@ async function updateCustomWikibasesWithManifest(wikibase, wgScriptPath) {
 			const manifest = await response.json();
 			const equivEntities = manifest?.equiv_entities?.['wikidata.org'];
 
-			// Update props and items if equivalent entities are found
+			// Update props and items if equivalent entities are found; a
+			// manifest may list only properties or only items
 			if (equivEntities) {
-				wikibase.props = {};
-				wikibase.items = {};
-
-				// Map Wikidata properties to custom Wikibase properties
-				Object.entries(equivEntities.properties).forEach(
-					([wikidataProp, customProp]) => {
-						wikibase.props[
-							getKeyByValue(wikibases.wikidata.props, wikidataProp)
-						] = customProp;
-					},
+				wikibase.props = mapEquivalents(
+					equivEntities.properties,
+					wikibases.wikidata.props,
 				);
-
-				// Map Wikidata items to custom Wikibase items
-				Object.entries(equivEntities.items).forEach(
-					([wikidataItem, customItem]) => {
-						wikibase.items[
-							getKeyByValue(wikibases.wikidata.items, wikidataItem)
-						] = customItem;
-					},
+				wikibase.items = mapEquivalents(
+					equivEntities.items,
+					wikibases.wikidata.items,
 				);
+			}
 
-				wikibase.rdf_namespaces = manifest?.local_rdf_namespaces;
+			// The prefixes are needed by every query, with or without
+			// equivalent entities
+			if (manifest?.local_rdf_namespaces) {
+				wikibase.rdf_namespaces = manifest.local_rdf_namespaces;
 			}
 		}
 	} catch (error) {
@@ -410,6 +402,20 @@ async function updateCustomWikibasesWithManifest(wikibase, wgScriptPath) {
 // Helper function to find the key for a specific value in an object
 function getKeyByValue(object, value) {
 	return Object.keys(object).find(key => object[key] === value);
+}
+
+// Turns a manifest's { wikidataId: localId } map into { name: localId },
+// naming each entity as the Wikidata config does. Entities the config has
+// no name for cannot be used by any query and are left out.
+function mapEquivalents(equivalents, wikidataNames) {
+	const mapped = {};
+	for (const [wikidataId, localId] of Object.entries(equivalents ?? {})) {
+		const name = getKeyByValue(wikidataNames ?? {}, wikidataId);
+		if (name) {
+			mapped[name] = localId;
+		}
+	}
+	return mapped;
 }
 
 try {
@@ -481,18 +487,20 @@ Object.keys(wikibases).forEach(name => {
 	});
 });
 
-try {
-	await Promise.all(
-		Object.values(wikibases).map(async sourceWikibase => {
-			sourceWikibase.crossWikiProps = {};
-			await Promise.all(
-				Object.values(wikibases).map(async targetWikibase => {
-					if (
-						targetWikibase.instance !== sourceWikibase.instance &&
-						typeof sourceWikibase?.entitySources?.Q === 'undefined' &&
-						typeof targetWikibase?.entitySources?.Q === 'undefined' &&
-						typeof sourceWikibase?.props?.formatterURL === 'string'
-					) {
+// Each pair is looked up on its own, so one unreachable or broken
+// wikibase costs only its own links.
+await Promise.all(
+	Object.values(wikibases).map(async sourceWikibase => {
+		sourceWikibase.crossWikiProps = {};
+		await Promise.all(
+			Object.values(wikibases).map(async targetWikibase => {
+				if (
+					targetWikibase.instance !== sourceWikibase.instance &&
+					typeof sourceWikibase?.entitySources?.Q === 'undefined' &&
+					typeof targetWikibase?.entitySources?.Q === 'undefined' &&
+					typeof sourceWikibase?.props?.formatterURL === 'string'
+				) {
+					try {
 						const queryManager = new WikiBaseQueryManager();
 						const properties = await queryManager.query(
 							sourceWikibase,
@@ -500,13 +508,16 @@ try {
 							{ url: targetWikibase.instance },
 						);
 						sourceWikibase.crossWikiProps[targetWikibase.id] = [...properties];
+					} catch (error) {
+						console.error(
+							`Error adding crosslinking properties from ${sourceWikibase.id} to ${targetWikibase.id}:`,
+							error,
+						);
 					}
-				}),
-			);
-		}),
-	);
-} catch (error) {
-	console.error('Error adding crosslinking properties:', error);
-}
+				}
+			}),
+		);
+	}),
+);
 
 export default wikibases;
